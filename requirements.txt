@@ -1,0 +1,5 @@
+# 仓库根依赖（Python 3.11 统一版本，锁大版本，避免 3.13 兼容坑）
+# 各模块的精确依赖见 graph/requirements.txt 等子目录，本文件供"一次装齐"使用。
+neo4j>=5.0,<6
+python-dotenv>=1.0,<2
+pandas>=2.0,<3
