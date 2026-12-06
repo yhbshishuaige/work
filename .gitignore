@@ -1,4 +1,4 @@
-# 注意：.env 按第 1 周约定入库（内含本机演示口令，见 Q&A.md），故不在此排除
+# 注意：.env 按团队约定入库（内含本机演示口令，见 Q&A.md Q2），故不在此排除
 
 # Python
 __pycache__/
@@ -11,6 +11,7 @@ venv/
 
 # 运行时产物与日志
 graph/logs/*.log
+deploy/logs/*.log
 logs/
 *.log
 !docs/screenshots/*.png
@@ -24,3 +25,6 @@ logs/
 # 大文件
 *.zip
 *.psd
+
+# 本机快捷脚本（含口令，不入库）
+start.sh

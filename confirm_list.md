@@ -1,28 +1,31 @@
-# 需要与其他成员确认的口径清单（发给 B/C/D/E/组长）
+# 需要与其他成员确认的口径清单（v1.1 版）
 
 > 目的：把 A 侧的命名、ID、返回格式**冻结在此**，其他人按这张表适配，图谱代码就不用再动。
-> 提出人：A（图谱与数据工程）　|　日期：2026-11-28　|　回复截止：**2026-11-29 18:00**（验收会前）
-> 回复方式：直接在本文件对应行的"回复"列填 `同意` 或 `改成：xxx`，或群里按 `编号 + 同意/改成` 回复。
+> 提出人：A（图谱与数据工程）　|　日期：2026-12-06　|　接口基准：《接口契约 v1.1》
+> 回复方式：直接在"回复"列填 `同意` 或 `改成：xxx`，或群里按 `编号 + 同意/改成` 回复。
+
 > **角色代号说明**（对应《分工说明总览表_调整版》）：**A** 图谱与数据工程 ｜ **B** 多模态感知 ｜ **C** 编排与工具层 ｜ **D** 评测与归因 ｜ **E** 部署与可观测性 ｜ **F** 集成与交付（D、F 为同一人）；**组长** 为分工表外的统筹角色。全文以代号指代成员。
 
 ---
 
-## 0. 一页速览（先看这张，详细理由在后面）
+## 0. 一页速览（先看这张）
 
 | 编号 | 口径 | 值 |
 | --- | --- | --- |
-| A-01 | 品类 ID | `C_MOBILE` / `C_APPLIANCE` / `C_CLOTHING` / `C_FRESH` / `C_DIGITAL` |
-| A-02 | 商品 ID | `P001`～`P010` |
-| A-03 | 规则 ID | `R1`（手机）/ `R2`（家电）/ `R3`（服饰） |
-| A-04 | 窗口 ID | `W_R1` / `W_R2` / `W_R3` |
-| A-05 | 标准 ID | `S_R1_crack` 形式：`S_<rule_id>_<damage_slug>` |
-| A-06 | 破损枚举 | `裂痕` `污渍` `缺件` `包装破损` `无明显破损`（5 值，逐字） |
-| A-07 | 裁决枚举 | `可退换` `不可退换` `需人工`（3 值，逐字） |
-| A-08 | 路径节点格式 | `array<string>`，元素 `Type:id`，如 `"Product:P001"` |
-| A-09 | 路径关系格式 | `array<string>`，关系类型名，如 `"BelongsTo"`，长度 = 节点数 − 1 |
-| A-10 | 跳数 | 窗口 3、标准 3、窗口+标准 4；`节点数 = hops + 1` |
-| A-11 | 空结果 | 返回 0 行（不报错），由 C 映射 `E02` + `[]`/`0` |
-| A-12 | 关系类型命名 | UpperCamel：`BelongsTo` / `AppliesTo` / `HasWindow` / `HasStandard` / `RefersTo` |
+| A-01 | 品类 ID | `C_MOBILE` / `C_APPLIANCE` / `C_APPAREL` / `C_DIGITAL` / `C_FRESH` |
+| A-02 | 商品 ID | `P001`–`P010`（P001/2 手机，P003/4 空调洗衣机，P005/6 卫衣夹克，P007/8 电脑，P009/10 生鲜） |
+| A-03 | 规则 ID | `R1`（手机 可退换 7 天）/ `R2`（家电 需人工 15 天）/ `R3`（服饰 不可退换 7 天） |
+| A-04 | 窗口 ID / 标准 ID | `W_R1`；`S_<rule>_<slug>`，slug ∈ `crack` / `stain` / `missing` / `pkg` / `none` |
+| A-05 | 破损枚举 | `裂痕` `污渍` `缺件` `包装破损` `无明显破损`（5 值，逐字） |
+| A-06 | 裁决枚举 | `可退换` `不可退换` `需人工`（3 值，逐字） |
+| A-07 | 路径节点格式 | `array<string>`，元素 `Type:id`，如 `"Product:P001"` |
+| A-08 | 路径关系格式 | `array<string>`，关系类型名，长度 = 节点数 − 1 |
+| A-09 | 跳数 | 窗口外 / 标准未覆盖 = 3；窗口内命中标准 = 4；查不到规则 = 0 + E02 |
+| A-10 | 空结果 | `[]`/`0` + `error=E02`，不抛异常、不 500 |
+| A-11 | 关系类型 | UpperCamel：`BelongsTo` / `AppliesTo` / `HasWindow` / `HasStandard` / `RefersTo` |
+| A-12 | 数据规模 | 38 节点 / 33 关系（结构 28 + 订单 10；关系 23 + 订单 10） |
+| A-13 | 标准条数 | 7 条，**按规则条款裁剪**，不强制每条规则覆盖 5 类 |
+| A-14 | 窗口外结论 | `Rule.outside_window_decision = 不可退换`（3 条规则都是），C 直接取 |
 
 ---
 
@@ -30,16 +33,15 @@
 
 | 编号 | 事项 | 我的口径（已冻结） | 请你这边怎么做 | 不这么做会怎样 | 回复 |
 | --- | --- | --- | --- | --- | --- |
-| C-01 | `state.path_nodes` | `array<string>`，`["Product:P001","Category:C_MOBILE","Rule:R1","Window:W_R1"]` | `state.py` 声明成 `list[str]`；`graph_retrieve` 原样透传，不要转成对象 | 类型校验失败，联调取不到值 | |
-| C-02 | `state.path_rels` | `array<string>`，`["BelongsTo","AppliesTo","HasWindow"]` | 同上，`list[str]`；长度恒等于 `len(path_nodes)-1` | 做路径渲染/归因时下标错位 | |
-| C-03 | `hops` | `int`，只会是 3 或 4 | `state.py` 用 `int`，默认 0；不要自己重算 | 与 `gold_hops` 对不上，第 3 周归因失效 | |
-| C-04 | `rule_ids` | `array<string>`，升序，如 `["R1"]` | 直接透传，不要和别的规则集合合并 | 评测比对失败 | |
-| C-05 | 空结果处理 | 查询返回 0 行 | `graph_retrieve` 捕获空列表 → 写 `error = E02`、四字段 `[]`/`0`、`decision = 需人工` | 抛异常或 500，验收直接退回 | |
-| C-06 | 品类 ID 来源 | `Category.category_id`，如 `C_MOBILE` | 意图路由若按品类匹配，请用这套 ID，不要另造 `C01` | 两个 ID 体系并存，检索必空 | |
-| C-07 | 订单表字段 | `Order{order_id, product_id, signed_date(YYYY-MM-DD), buyer_id, status}` | `order_query` 的 mock 返回与这 5 个字段同名同类型 | 第 2 周真接口替换时字段错位 | |
-| C-08 | `decide` 的规则依据 | 只有 `rule_ids` + `hops` + 窗口节点 `Window:W_Rx` | 窗口天数目前不在四字段里，需要的话从 `rule_ids` 再查一次，或等 v1.1 的 `rule_evidence` | 裁决拿不到窗口天数，只能硬编码 | |
-
-> C 侧若必须用整串关系（`Product-[:BelongsTo]->Category`），告诉我，3 个查询各改 1 行，20 分钟。
+| C-01 | 调检索节点 | `from graph.retrieval import graph_retrieve`；或 `retrieve_path(product_id, damage_types, signed_days)` 拿 6 键 | `state.py` 里 `path_nodes` / `path_rels` 声明 `list[str]`，`hops` 用 `int` | 类型校验失败 | |
+| C-02 | `retrieve()` 多一个 `error` 键 | 7 键含 `error`；`retrieve_path()` 6 键 | 喂给你的 `validate_path` 时用 `retrieve_path()`，或让 A 写 state | 你的校验会把多余键判不合法 | |
+| C-03 | `hops` 含义 | 3 = 窗口外或标准未覆盖；4 = 窗口内命中标准；0 = E02 | `gold_hops` 比较时按下表，不要自己重算 | 与评测对不上 | |
+| C-04 | `rule_evidence`（v1.1 §8.1） | `{standard_id, damage_type, is_non_human, threshold}`，3 跳时为 `null` | **先判窗口**：窗口外取 `outside_window_decision`；窗口内且 `null` 才给 `需人工`。v1.1 原文"null→一律需人工"在窗口外场景要加这个前置判断 | 窗口外样本被误判成需人工 | |
+| C-05 | 窗口外结论 | `q_window.cypher` 返回 `outside_window_decision`（值为 `不可退换`） | `decide` 在 `signed_days > days` 时取该值，**禁止硬编码** | 违反"业务判断来自图谱" | |
+| C-06 | 标准未覆盖 ≠ E02 | 规则存在但破损类型不在标准里 → 3 跳 + `rule_evidence=null` + `error=null` | 走"需人工"，不要当 E02 处理 | 失败归因会把"规则判不了"记成"图谱错" | |
+| C-07 | `signed_days` 谁算 | 订单侧（你）按"今天 − 签收日"算，写入 `order_info.signed_days` | 演示环境参考日 `2026-11-28`（`.env` 的 `DEMO_REFERENCE_DATE`） | 边界样本（7/15 天）判错 | |
+| C-08 | `order_info` 5 字段 | `order_id / product_id / pay_time / signed_days / status` | mock 也按这 5 个字段填，`pay_time` 走 ISO 8601 含 `+08:00` | 换真接口时字段错位 | |
+| C-09 | 10 笔订单 | `graph/seed/orders.csv`，含 R1/R2/R3 窗口内外与 7/15 天边界 | 你的 smoke 用例可用 `O20261125001`（P001 签收 6 天，窗口内）与 `O20261128005`（P001 签收 9 天，窗口外） | 边界演示缺样本 | |
 
 ---
 
@@ -47,13 +49,14 @@
 
 | 编号 | 事项 | 我的口径（已冻结） | 请你这边怎么做 | 不这么做会怎样 | 回复 |
 | --- | --- | --- | --- | --- | --- |
-| D-01 | `gold_path` 写法 | 节点序列 `["Product:P001","Category:C_MOBILE","Rule:R1","Window:W_R1"]` | 标注时按同样格式写，别写成 `P001→C_MOBILE→...` 或中文名 | 与 `path_nodes` 无法自动比对 | |
-| D-02 | `gold_hops` | 窗口 3 / 标准 3 / 窗口+标准 4 | 标注时逐条与 A-3 实跑值对齐（跑一次记一次） | 第 3 周"多跳断裂"判不出来 | |
-| D-03 | `gold_answer` | `可退换` / `不可退换` / `需人工` | 与 `Rule.decision` 三值逐字一致 | 统计时出现第 4 个值 | |
-| D-04 | `gold_conditions` 里的破损类型 | 5 值枚举，逐字 | 与 `standards.csv` 一致，不要写"破损""裂痕破损" | 图谱查不到标准，样本被判错 | |
-| D-05 | 无规则样本的期望答案 | 建议固定为 `需人工`（对应 E02） | 标注里明确写，别一半 `需人工` 一半 `不可退换` | 失败分布被 E02 拉偏 | |
-| D-06 | 评测集取样比例 | 3 个有规则品类（手机/家电/服饰）+ 2 个无规则品类 | 无规则样本**不超过 4 条**（占 20 条的 20%） | 图谱路径错误/多跳断裂的分布看不出来 | |
-| D-07 | v1.1 提案 | 建议 state 增第 16 字段 `rule_evidence: {window_days, damage_type, is_non_human, threshold}` | 你定：采纳 / 不采纳 / 用 `standard_id` 带 `_nh0/_nh1` 代替 | 不解决则 `decide` 判不准"人为破损不可退换" | |
+| D-01 | `gold_path` 写法 | `["Product:P001","Category:C_MOBILE","Rule:R1","Window:W_R1","Standard:S_R1_crack"]` | 保持 `Type:id` 字符串，不要写中文名或箭头串 | 无法自动比对 | |
+| D-02 | `gold_hops` 口径 | 窗口外/标准未覆盖 = 3；窗口内命中标准 = 4；E02 = 0 | 按 `eval/path_check.py` 的实跑结果标注 | 第 3 周"多跳断裂"判不出来 | |
+| D-03 | 标准条数 | R1 4 条、R2 1 条（仅无明显破损）、R3 2 条，共 7 条 | 不要再假设"每条规则 5 类全覆盖"；没有标准的类型 hops 就是 3 | 标注与实跑必冲突 | |
+| D-04 | E02 样本 | t_017–t_020 无 `product_id`，只能按品类级复核 | 建议 `gold_conditions` 增可选 `product_id`（需你改字段定义） | 4 条永远无法逐条复现 | |
+| D-05 | 窗口外答案 | **已定稿：窗口外 → 不可退换**，三条规则的 `outside_window_decision` 统一为该值，与 t_004/t_015 一致 | 标注无需改动；跑批时按该口径判 | 不会再有冲突 | |
+| D-06 | 路径核验现状 | 按"以标注为准"对齐 seed 后 **20/20 通过**（hops 分布 4:8/3:8/0:4 与 gold 一致） | 定稿前跑一次 `python eval/path_check.py` 复核，签字后交 E 跑批 | M2 的 D2-2 卡住 | |
+| D-07 | `rule_evidence` 使用 | `null` 时必须转 `需人工`；`is_non_human` 是规则属性，不是实际成因 | 评测里把"证据不足"单列，不要算成"图谱路径错误" | 失败分布失真 | |
+| D-08 | 台账失败类型 | 四类：图谱路径错误 / 多跳断裂 / 模态未融合 / 工具时序错误 | 归因时"标准未覆盖 → 需人工"不算失败，除非标注写错 | 分布被误计 | |
 
 ---
 
@@ -61,11 +64,11 @@
 
 | 编号 | 事项 | 我的口径（已冻结） | 请你这边怎么做 | 不这么做会怎样 | 回复 |
 | --- | --- | --- | --- | --- | --- |
-| B-01 | `damage_types` 取值 | 5 值逐字：`裂痕` `污渍` `缺件` `包装破损` `无明显破损` | `recognize()` 输出必须落在这 5 个值里，映射表之外的标签归"需人工" | 图谱按 `damage_type` 过滤会 0 行，样本被误判成"模态未融合" | |
-| B-02 | 多标签怎么传给我 | 我的查询按**单值**过滤（`$damage_type` 是字符串） | 你若返回多个标签，请按严重度排序（`缺件 > 包装破损 > 裂痕 > 污渍 > 无明显破损`）并**把最严重的放在第 0 位**，我只取第 0 位 | 取错标签 → 命中错标准 → 结论错 | |
-| B-03 | 多标签是否需要我改查询 | 现在不支持数组过滤 | 若你坚持传数组，告诉我，我把 `s.damage_type = $damage_type` 改成 `IN $damage_types`，20 分钟 | 两套接口并存，联调时必炸 | |
-| B-04 | 无破损样本 | 建议输出 `["无明显破损"]`，`severity=1` | 与 `standards.csv` 的"无明显破损"标准对上 | 查不到标准，直接 E02 | |
-| B-05 | 置信度与严重度口径 | `confidence` 0～1 浮点、`severity` 1～3 整数 | 别用 0～100 或 0～5 | 验收现场逐个字段核类型会退回 | |
+| B-01 | `damage_types` 取值 | 5 值逐字：`裂痕` `污渍` `缺件` `包装破损` `无明显破损` | 映射表外的标签归"需人工"，不要造第 6 类 | 图谱过滤 0 行，样本被误判 | |
+| B-02 | 多标签 | A 按 `缺件 > 包装破损 > 裂痕 > 污渍 > 无明显破损` 取最严重 | 建议把最严重的放第 0 位；若传数组 A 也能处理 | 顺序不同日志难对照 | |
+| B-03 | 无破损 | `["无明显破损"]`，`severity=1` | 与 `standards.csv` 的"无明显破损"标准对齐 | 只有 R2 有该标准，其余规则会走 3 跳 | |
+| B-04 | 置信度与严重度 | `confidence` 0～1 浮点、`severity` 1～3 整数 | 不要用 0～100 或 0～5 | 验收逐字段核类型会退回 | |
+| B-05 | 缓存条数 | 评测图 20 张 → 20 条缓存，缺失显式标 `missing` | 跑批只读缓存，不实时调模型 | 额度耗尽、评测跑不完 | |
 
 ---
 
@@ -73,12 +76,14 @@
 
 | 编号 | 事项 | 我的口径（已冻结） | 请你这边怎么做 | 不这么做会怎样 | 回复 |
 | --- | --- | --- | --- | --- | --- |
-| E-01 | 建图脚本怎么调 | `python graph/init_graph.py --reset`，幂等，可重复跑 | 容器内执行时 `NEO4J_URI` 用 `bolt://neo4j:7687`，通过 `--env-file` 或环境变量覆盖 | 容器内连 localhost 连不上，初始化失败 | |
-| E-02 | 日志落哪 | 默认 `graph/logs/init_YYYYMMDD.log`，已支持 `--log-dir` | 统一落 `deploy/logs/`：`--log-dir deploy/logs` | 两处日志，排查时找不到 | |
-| E-03 | Neo4j 镜像与口令 | `neo4j:5.26-community`，演示口令见 `.env` 与 `Q&A.md` Q1 | Compose 里 `NEO4J_AUTH=neo4j/bnasdkjfghaskljfhtywasl`，与 `.env` 保持一致 | 容器与 `.env` 口令不一致 → AuthError | |
-| E-04 | 启动时自动灌数 | 用 A-4 脚本，不要另写一套导入 | compose 的启动命令/entrypoint 调 `graph/init_graph.py --reset` | 两套灌数逻辑，数据不一致 | |
-| E-05 | 健康检查探测 | Neo4j 7474/7687 已暴露 | `/health` 探测用 `RETURN 1` 或 `verify_connectivity()`，超时 2s | 停库时接口挂住，E-3 验收不过 | |
-| E-06 | 退出码约定 | `0` 成功 / `1` 数据错 / `2` 连接失败 | 跑批执行器按退出码判成败，别只看日志 | 失败静默退出 0，评测数据缺失 | |
+| E-01 | 容器内灌数入口 | `python deploy/init_data.py --wait 180 --reset`（转交 `graph/init_graph.py`） | compose 里 `depends_on: neo4j: condition: service_healthy` 后调用 | 手工进容器灌数，不可复现 | |
+| E-02 | **compose 的 `.env` 位置** | `docker compose` 的变量插值只读 **compose 文件所在目录**的 `.env` | 优先把 compose 放仓库根；若放 `deploy/`，需 `deploy/.env` 或用 `--env-file .env` | 报 `NEO4J_PASSWORD is missing a value`（实测踩过） | |
+| E-03 | 容器内 URI | `bolt://neo4j:7687`（服务名） | compose 的 init 服务用 `environment: NEO4J_URI` 覆盖 | 容器内连 localhost 必失败 | |
+| E-04 | 日志目录 | 默认 `graph/logs/`，支持 `--log-dir deploy/logs` | 统一落 `deploy/logs/`，与你的埋点日志同目录 | 两处日志，排查困难 | |
+| E-05 | 镜像与口令 | `neo4j:5.26-community`、`python:3.11.9-slim`；口令只从环境变量读 | 不要用 `latest`；`NEO4J_AUTH` 用 `${NEO4J_PASSWORD}` | 版本漂移 / 口令写死 | |
+| E-06 | 健康检查 | 3 约束 + 2 索引建完后可查 | `/health` 探活用 `RETURN 1`，超时 2 s，停库仍 200 | 停库时接口挂住 | |
+| E-07 | 退出码 | `0` 成功 / `1` 数据错 / `2` 连接失败 | 跑批执行器按退出码判成败，不只看日志 | 失败静默退出 0 | |
+| E-08 | 期望数字 | 38 节点 / 33 关系、孤立 0、订单 10 | 容器内复跑用 `verify_week2.py` 对，不要按 33/28 或 40/35 对 | 现场被判"数字不符" | |
 
 ---
 
@@ -86,37 +91,40 @@
 
 | 编号 | 事项 | 现状 | 需要你定 | 回复 |
 | --- | --- | --- | --- | --- |
-| S-01 | `orders.csv` 是否计入 A-2 | A-1 要求 6 类节点（含 Order），A-2 只规定 5 张 csv；我补了 3 行可选 orders.csv | 计入 / 不计入（不计入则删文件，Order 节点由 C 在第 2 周写入） | |
-| S-02 | `.env` 入库 | 按你的要求已把演示口令写进 `.env` 并删除 `.env.example`，`.gitignore` 已放行 | 是否接受"公开仓库里有本地演示口令"（X-1 要求仓库搜不到密钥） | |
-| S-03 | 截图命名与日期 | `docs/screenshots/graph_*_20261128.png`（实际拍摄日 11-28） | 是否需要改成 20261129（截止日） | |
-| S-04 | 提交署名 | 提交信息统一加 `[A]`（角色代号） | 是否要求全员统一用角色代号署名（`[B]`/`[C]`/`[D]`/`[E]`） | |
-| S-05 | 第 2 周规则是否补到 5 套 | 现在 2 个品类无规则 | 补（我来改种子）/ 不补（评测集只在 3 个品类取样） | |
+| S-01 | 清单数字 | **已确认按 10 笔订单口径 = 38 节点 / 33 关系**；清单上的 33/28、40/35 作废 | 清单改字（或在会上说明以 `docs/graph_report.md` 为准） | |
+| S-02 | `.env` 入库 | 按团队约定保留 `.env`（含演示口令），未反转策略 | 确认验收时按"演示口令"口径答复（见 `Q&A.md` Q2） | |
+| S-03 | 截图 | w1（20261128，33/28）与 w2（20261206，40/35）各一套；当前口径 38/33 与两套都不同 | 确认"截图只作当周汇报，最终统一重拍" | |
+| S-04 | tasks.json 定稿 | 按"以标注为准"对齐 seed 后路径核验 **20/20**；窗口外结论已统一为 `不可退换`，与 t_004/t_015 一致 | 确认 tasks.json 为定稿版，交 E 跑批 | |
+| S-05 | 版本号 | A 侧 w2 记 **1.1**（新增可选字段 + 脚本，四字段不变，下游无需改代码） | 确认交付文件按 `w2杨昊博图谱与数据工程1.1.xlsx` 命名 | |
+| S-06 | 统一仓库 | 目前 A 侧在个人公开仓库；E2-4 要并入统一主库 | 告知统一仓库地址与合并时点 | |
 
 ---
 
-## 6. 需要别人"照做"的三件硬事
+## 6. 需要别人"照做"的四件硬事
 
-1. **枚举逐字**：`damage_type` 5 值、`decision` 3 值，任何一处写错（多字、少字、空格、别称）都会让图谱查询命中不到，且验收有一致性专项检查。
-2. **ID 不另造**：品类 `C_MOBILE` 这类、商品 `P001` 这类、规则 `R1` 这类，不要引入第二套编号（如 `C01`、`SKU001`）。
+1. **枚举逐字**：`damage_type` 5 值、`decision` / `outside_window_decision` 3 值，任何一处写错都会让查询命中不到。
+2. **ID 不另造**：`C_APPAREL`（不是 `C_CLOTHING`）、`S_R1_pkg`（不是 `package`）、`P001` 这类，不要引入第二套编号。
 3. **路径字段不改名**：`path_nodes` / `path_rels` / `hops` / `rule_ids`，四个名字一个都不能变，也不能加嵌套。
+4. **标准不假设全覆盖**：R2 只有 1 条标准，家电的裂痕/包装破损/缺件/污渍走 3 跳 + 人工，这是标注口径。
 
 ---
 
 ## 7. 可直接复制的群消息
 
 ```
-@全体 第 1 周 A（图谱）交付完成，口径清单在仓库根目录 confirm_list.md，麻烦按编号回"同意/改成"。
-需要重点看的 8 条：
-A-06 破损枚举 5 值（裂痕/污渍/缺件/包装破损/无明显破损，逐字）
-A-07 裁决枚举 3 值（可退换/不可退换/需人工）
-A-08 path_nodes 是 array<string>，格式 "Product:P001"
-A-10 hops 只有 3 和 4，节点数 = hops+1
-A-11 查不到规则返回 0 行，由 C 映射 E02
-B-02 多标签请把最严重的放第 0 位，我按单值查
-D-02 gold_hops 请按 A-3 实跑值标注
-E-02 容器内灌数用 --log-dir deploy/logs
-另有两件要定：D-07（state 要不要加 rule_evidence）、S-01（orders.csv 算不算 A-2）。
-仓库：https://github.com/yhbshishuaige/work  口令等环境问题看 Q&A.md
+@全体 第 2 周 A 侧交付完成，口径清单在仓库根目录 confirm_list.md（v1.1），麻烦按编号回"同意/改成"。
+必须看的 9 条：
+A-05 破损枚举 5 值（裂痕/污渍/缺件/包装破损/无明显破损）
+A-09 hops：窗口外或标准未覆盖=3，窗口内命中标准=4，查不到规则=0+E02
+A-12 当前规模 38 节点 / 33 关系（7 条标准 + 10 笔订单；清单上的 33/28、40/35 都作废）
+A-13 标准按规则裁剪：R2 只有"无明显破损"，家电其它类型就是 3 跳 + 需人工
+A-14 窗口外结论 = 不可退换（Rule.outside_window_decision），C 直接取，不要硬编码
+C-02 喂 validate_path 用 retrieve_path()（retrieve() 多一个 error 键）
+C-05/C-06 标准未覆盖 ≠ E02；rule_evidence=null → 需人工
+D-05 窗口外结论已定稿为"不可退换"，与 t_004/t_015 标注一致，标注不用改
+E-02 compose 的 .env 要放在 compose 文件同目录，否则插值失败
+路径核验已 20/20（按标注对齐 seed 后）；第 3 周对照实验用 graph/baseline/，只换检索层。
+仓库：https://github.com/yhbshishuaige/work  口令与环境问题看 Q&A.md
 ```
 
 ---
@@ -125,8 +133,8 @@ E-02 容器内灌数用 --log-dir deploy/logs
 
 | 要改的 | 改哪里 | 成本 |
 | --- | --- | --- |
-| `path_nodes` 改回对象 / 改格式 | 3 个 `.cypher` + `init_graph.py` 的 `render_chain` + 4 处文档 | 30 分钟，重跑验证 5 分钟 |
-| `path_rels` 改成整串 | 3 个 `.cypher` 各 1 行（`q_rule_2`/`q_rule_3` 的两处 CASE） | 20 分钟 |
-| 品类/商品 ID 改成 `C01`/`SKU001` | 5 张 csv + 3 个 `.cypher` 示例 + 文档 | 40 分钟，且 D 的标注要跟着改 |
-| 支持多标签过滤 | `q_rule_2`/`q_rule_3` 的 WHERE 改 `IN` + 参数改名 | 20 分钟 |
-| `standard_id` 带 `_nh0/_nh1` | `init_graph.py` 的 `DAMAGE_SLUG` 逻辑 + 重灌 | 15 分钟，但已标注的 `gold_path` 全要改 |
+| 品类/商品 ID 再次调整 | 5 张 csv + 全部标注 + 文档 | 1 小时，且 20 条 `gold_path` 全部重标 |
+| `standard_id` 改回 `package` | `init_graph.py` 的 slug 表 + `build_index.py` + 6 条标注 | 20 分钟，需重灌并重跑核验 |
+| 标准补回 9 条（每条规则 5 类） | `standards.csv` + 20 条标注的 hops 全部变化 | 半天，属 v2.0 |
+| `path_nodes` 改对象/改格式 | 3 个 `.cypher` + `retrieval.py` + 文档 | 40 分钟，下游要改代码（v2.0） |
+| 窗口外结论按规则区分 | `rules.csv` 的 `outside_window_decision` 改值 | 5 分钟，不改代码 |
