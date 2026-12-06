@@ -6,7 +6,7 @@
 // 参数：product_id  商品编号（必填，字符串）
 //       Neo4j Browser 用法 ->  :param product_id => 'P001'
 // 返回：path_nodes / path_rels / hops / rule_ids  四个字段，字段名逐字固定
-//       path_nodes 为 array<string>，元素格式 "Type:id"，对齐《接口契约 v1.0》§3：
+//       path_nodes 为 array<string>，元素格式 "Type:id"，对齐《接口契约 v1.1》§3：
 //         ["Product:P001","Category:C_MOBILE","Rule:R1","Window:W_R1"]
 //       path_rels 为 array<string>（关系类型名），长度 = len(path_nodes) - 1
 // 跳数：商品→品类(1)→规则(2)→窗口(3)，故 hops 恒为 3；节点数 = hops + 1 = 4

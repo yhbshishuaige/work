@@ -1,174 +1,155 @@
-# Cypher 查询模板说明（第 1 周 A-3）
+# Cypher 查询模板与检索节点说明（第 2 周 A2-1，已按 D2-1 标注对齐）
 
-> **角色代号说明**（对应《分工说明总览表_调整版》）：**A** 图谱与数据工程 ｜ **B** 多模态感知 ｜ **C** 编排与工具层 ｜ **D** 评测与归因 ｜ **E** 部署与可观测性 ｜ **F** 集成与交付（D、F 为同一人）；**组长** 为分工表外的统筹角色。全文以代号指代成员。
+> **角色代号**：A 图谱与数据工程 ｜ B 多模态感知 ｜ C 编排与工具层 ｜ D 评测与归因 ｜ E 部署与可观测性 ｜ F 集成与交付（D、F 同一人）；组长为分工表外统筹。
+> 契约基准：《接口契约 v1.1》§3 / §3.1 / §4.3 / §8.1。
 
-**契约基准**：《接口契约文档 v1.0》（D，2026-11-29 冻结）§3 state 字段表、§3.1 跳数口径。
-三个查询文件的返回**逐字对齐**契约，落地为：
+## 1. 文件与分工
 
-| 字段 | 契约类型 | 本实现 | 说明 |
+| 文件 | 用途 | 参数 | 跳数 |
 | --- | --- | --- | --- |
-| `path_nodes` | `array<string>` | `["Product:P001", "Category:C_MOBILE", "Rule:R1", "Window:W_R1"]` | 元素格式 `Type:id`，契约 §3 示例格式 |
-| `path_rels` | `array<string>` | `["BelongsTo", "AppliesTo", "HasWindow"]` | 关系类型名，长度 = `len(path_nodes) - 1` |
-| `hops` | `int`，只允许 3 或 4 | `3` / `4` | 与 `path_nodes` 满足 `节点数 = hops + 1` |
-| `rule_ids` | `array<string>`，升序 | `["R1"]` | 单行单规则，已按 `rule_id` 升序 |
+| `q_rule_1.cypher` | 商品→品类→规则→窗口（所有分支的基线） | `$product_id` | 3 |
+| `q_rule_2.cypher` | 追加一个破损标准（窗口内命中时用） | `$product_id`、`$damage_type` | 4 |
+| `q_rule_3.cypher` | 窗口 + 全部标准（无签收天数时用，3/4 自适应） | `$product_id`、`$damage_type`（可空） | 3 或 4 |
+| `q_window.cypher` | 取窗口天数与**窗口外结论**（辅助） | `$rule_id` | 不参与路径 |
+| `q_evidence.cypher` | 取 `rule_evidence` 四子字段（辅助） | `$rule_id`、`$damage_type` | 不参与路径 |
 
-不加嵌套、不改名、不返回 `path` / `relations` / `rules` 等别名；也不往 state 里塞契约之外的新字段。
+主查询只返回四字段（`path_nodes` / `path_rels` / `hops` / `rule_ids`）；窗口天数、`outside_window_decision`、标准明细由两个辅助查询单独取，不塞进四字段。
 
-## 1. 三个文件的分工
+## 2. 编排层直接调用
 
-| 文件 | 用途 | 参数 | 跳数 | 节点数 |
-| --- | --- | --- | --- | --- |
-| `q_rule_1.cypher` | 时间窗口判定：签收天数是否落在窗口内 | `product_id` | 3 | 4 |
-| `q_rule_2.cypher` | 破损标准判定：该破损类型是否被规则覆盖、是否非人为 | `product_id`、`damage_type`（可空） | 4 | 5 |
-| `q_rule_3.cypher` | 完整证据链：窗口 + 全部标准一次取回，用于裁决与"多跳断裂"取证 | `product_id`、`damage_type`（可空） | 3 或 4 | 4 或 5 |
-
-三条规则 R1（手机）/ R2（家电）/ R3（服饰）都被覆盖：查询通过 `Category-[:AppliesTo]->Rule` 定位规则，不硬编码商品 ID，也不硬编码规则 ID。
-
-## 2. 在 Neo4j Browser 里怎么跑
-
-```cypher
-:param product_id => 'P001'
-:param damage_type => '裂痕'
+```bash
+python graph/retrieval.py --product-id P001 --damage-types 裂痕 --signed-days 3
+python graph/retrieval.py --self-test
 ```
-
-粘贴查询文件全文执行。`damage_type` 只在 q2 / q3 用到；传 `null` 表示"不按破损类型过滤，展开该规则全部标准"。
-
-## 3. 真实输出（本机 Neo4j 5.26.34 community 实跑，2026-11-28）
-
-### 3.1 `q_rule_1.cypher`，参数 `product_id = 'P001'`（手机 → R1，7 天窗口）
-
-```json
-[
-  {
-    "path_nodes": ["Product:P001", "Category:C_MOBILE", "Rule:R1", "Window:W_R1"],
-    "path_rels": ["BelongsTo", "AppliesTo", "HasWindow"],
-    "hops": 3,
-    "rule_ids": ["R1"]
-  }
-]
-```
-
-### 3.2 `q_rule_2.cypher`，参数 `product_id = 'P001'`、`damage_type = '裂痕'`（4 跳，含标准）
-
-```json
-[
-  {
-    "path_nodes": ["Product:P001", "Category:C_MOBILE", "Rule:R1", "Window:W_R1", "Standard:S_R1_crack"],
-    "path_rels": ["BelongsTo", "AppliesTo", "HasWindow", "HasStandard"],
-    "hops": 4,
-    "rule_ids": ["R1"]
-  }
-]
-```
-
-### 3.3 `q_rule_3.cypher`，参数 `product_id = 'P007'`、`damage_type = '污渍'`（服饰 → R3，不可退换）
-
-```json
-[
-  {
-    "path_nodes": ["Product:P007", "Category:C_CLOTHING", "Rule:R3", "Window:W_R3", "Standard:S_R3_stain"],
-    "path_rels": ["BelongsTo", "AppliesTo", "HasWindow", "HasStandard"],
-    "hops": 4,
-    "rule_ids": ["R3"]
-  }
-]
-```
-
-> 以上为驱动实际返回，仅把 JSON 排版压成单行数组；键名、类型、顺序不变。
-
-## 4. 空结果与异常行为（对齐契约 §5 错误码）
-
-| 输入 | 实际行为 | 与契约的对应 |
-| --- | --- | --- |
-| `product_id = 'P999'`（不存在） | 返回 **0 行**，不抛异常 | C 的 `graph_retrieve` 写 `error = E02`，四字段给 `[]` / `0` |
-| `product_id = 'P003'`（C_DIGITAL 无规则） | 返回 **0 行** | 同上，E02「无匹配规则」 |
-| `q_rule_2` + `damage_type = '污渍'`（R1 不覆盖污渍） | 返回 **0 行** | 无标准可匹配，若商品有规则则属"标准未命中"，裁决转 `需人工`，不写 E02 |
-| `q_rule_3` + `damage_type` 未命中 | 返回 **hops=3** 的窗口行（无 Standard 节点） | 用于标记"标准缺失"，供 D 归因"多跳断裂" |
-| 规则存在但缺窗口（人为删边） | `q_rule_1` / `q_rule_3` 返回 **0 行**，`init_graph.py --verify-only` 报规则缺口 | 即"多跳断裂"的判据 |
-
-契约 §5 约定"`error` 非空时 `decision` 一律为 `需人工`"，本层只负责给空结果，映射由 C 负责。
-
-## 5. 跳数口径（契约 §3.1，已冻结）
-
-| 路径 | hops | 本实现 |
-| --- | --- | --- |
-| 商品 → 品类 → 规则 → 时间窗口 | **3** | `q_rule_1`（`length(path)`） |
-| 商品 → 品类 → 规则 → 破损标准（不取窗口） | **3** | 未单独实现（会少一条窗口证据，裁决不用） |
-| 商品 → 品类 → 规则 → 窗口 → 破损标准 | **4** | `q_rule_2`、`q_rule_3` 命中标准时 |
-
-- 不变量：`节点数 = hops + 1`、`len(path_rels) = hops`，三个文件均满足（脚本断言过）。
-- 第 4 跳 `HasStandard` 的起点是 `Rule`,不是 `Window`;`path_nodes` 是**访问顺序**。这一点已由契约 §3.1 第 3 行确认，此前在 `neo4j_schema.md §7` 列的“4 跳待确认”关闭。
-- `Standard` 的 `standard_id` 形如 `S_<rule_id>_<damage_slug>`，slug 与破损类型一一对应（`crack`/`stain`/`missing`/`package`/`none`），因此裁决层可从字符串反解出破损类型。
-
-## 6. 把路径打印成 `A-[r]->B`
-
-查询本身只返回结构化四字段；需要人读的链路时，追加下面这段（不改返回契约）：
-
-```cypher
-MATCH path = (p:Product {product_id: $product_id})
-             -[:BelongsTo]->(c:Category)-[:AppliesTo]->(r:Rule)-[:HasWindow]->(w:Window)
-WITH nodes(path) AS ns, relationships(path) AS rs
-RETURN reduce(s = ns[0].name, i IN range(0, size(rs) - 1) |
-         s + ' -[:' + type(rs[i]) + ']-> ' + ns[i + 1].name) AS chain
-```
-
-输出示例：
-
-```
-星海 X1 5G 手机 -[:BelongsTo]-> 手机数码 -[:AppliesTo]-> 手机非人为破损退换 -[:HasWindow]-> W_R1
-```
-
-同样的渲染逻辑已内置在 `graph/init_graph.py` 的 `render_chain()`，报告第 5 节直接用它的输出。
-
-## 7. 程序调用（C 的 `graph_retrieve` 接入方式）
 
 ```python
-from neo4j import GraphDatabase
+from graph.retrieval import retrieve, retrieve_path, graph_retrieve
 
-QUERY = open("graph/queries/q_rule_3.cypher", encoding="utf-8").read()
-
-with GraphDatabase.driver(uri, auth=(user, password)) as driver:
-    with driver.session(database="neo4j") as session:
-        rows = [r.data() for r in session.run(QUERY, product_id="P001", damage_type="裂痕")]
-
-if not rows:                      # 无规则/商品不存在 → E02
-    state.update(path_nodes=[], path_rels=[], hops=0, rule_ids=[], error=E02)
-else:
-    state.update(**rows[0])       # 四个键与 state 字段同名同类型，直接透传
+retrieve(product_id="P001", damage_types=["裂痕"], signed_days=3)
+# → 7 键：path_nodes / path_rels / hops / rule_ids / category_id / rule_evidence / error
+retrieve_path(...)      # 6 键（去掉 error），正好喂给 C 的 validate_path
+graph_retrieve(state)   # 契约 §4.3，只写自己负责的字段
 ```
 
-`rows` 的每个元素就是 `{path_nodes, path_rels, hops, rule_ids}`，与契约 §3、C-2 的 `state.py` 同名同类型，无需二次改名或展开。
+## 3. 真实输出（Neo4j 5.26.34 community + 7 条标准 + 10 笔订单，2026-12-06）
 
-## 8. 实测记录（2026-11-28，Neo4j 5.26.34 community）
+### 3.1 `retrieve("P001", ["裂痕"], signed_days=3)`：窗口内，4 跳
 
-| # | 查询 | 参数 | 行数 | hops | 说明 |
-| --- | --- | --- | --- | --- | --- |
-| 1 | q_rule_1 | P001 | 1 | [3] | R1，7 天窗口 |
-| 2 | q_rule_1 | P005 | 1 | [3] | R2，15 天窗口 |
-| 3 | q_rule_1 | P007 | 1 | [3] | R3，7 天窗口 |
-| 4 | q_rule_1 | P003 | 0 | [] | 无规则 → E02 |
-| 5 | q_rule_1 | P999 | 0 | [] | 商品不存在 → E02 |
-| 6 | q_rule_2 | P001 + 裂痕 | 1 | [4] | 标准命中，非人为 |
-| 7 | q_rule_2 | P001 + 污渍 | 0 | [] | R1 不含污渍标准 |
-| 8 | q_rule_3 | P007 + 污渍 | 1 | [4] | 服饰污渍 → 不可退换 |
-| 9 | q_rule_3 | P007 + null | 2 | [4, 4] | 展开 R3 两条标准 |
-| 10 | q_rule_3 | P002 + null | 4 | [4, 4, 4, 4] | 展开 R1 四条标准 |
-| 11 | q_rule_3 | P001 连跑两次 | 4 / 4 | — | 结果完全一致（按 rule_id、damage_type 排序） |
+```json
+{"path_nodes": ["Product:P001", "Category:C_MOBILE", "Rule:R1", "Window:W_R1", "Standard:S_R1_crack"],
+ "path_rels": ["BelongsTo", "AppliesTo", "HasWindow", "HasStandard"],
+ "hops": 4, "rule_ids": ["R1"], "category_id": "C_MOBILE",
+ "rule_evidence": {"standard_id": "S_R1_crack", "damage_type": "裂痕", "is_non_human": true, "threshold": "长度≥5mm 或影响显示"},
+ "error": null}
+```
 
-脚本级断言：四字段齐全、元素均为 `str` 且含 `:`、`len(path_rels) == len(path_nodes) - 1 == hops`，10 组用例全部通过。
+### 3.2 `retrieve("P001", ["裂痕"], signed_days=9)`：窗口外（7 天），3 跳
 
-## 9. 契约 v1.0 覆盖不到的一点（建议 v1.1 补）
+```json
+{"path_nodes": ["Product:P001", "Category:C_MOBILE", "Rule:R1", "Window:W_R1"],
+ "path_rels": ["BelongsTo", "AppliesTo", "HasWindow"],
+ "hops": 3, "rule_ids": ["R1"], "category_id": "C_MOBILE",
+ "rule_evidence": null, "error": null}
+```
 
-裁决节点 `decide` 需要判断"这个破损类型是否属非人为"，但契约 §3 的四个字段里没有 `is_non_human` / `threshold`：
+窗口天数与窗口外结论：`q_window` → `{"days": 7, "outside_window_decision": "不可退换"}`。
 
-- `path_nodes` 只有 `Standard:S_R1_crack` 这样的字符串，`damage_type` 可从 slug 反解，**`is_non_human` 反解不出来**；
-- `rule_ids` 只到规则级，`Rule.decision`（可退换/不可退换/需人工）是"条件全满足后"的结论，不能替代标准判定。
+### 3.3 `retrieve("P001", ["污渍"])`：R1 覆盖污渍（人为），4 跳 + `is_non_human=false`
 
-两种补法，任选其一，需D在 v1.1 定：
+```json
+{"path_nodes": ["Product:P001", "Category:C_MOBILE", "Rule:R1", "Window:W_R1", "Standard:S_R1_stain"],
+ "path_rels": ["BelongsTo", "AppliesTo", "HasWindow", "HasStandard"],
+ "hops": 4, "rule_ids": ["R1"], "category_id": "C_MOBILE",
+ "rule_evidence": {"standard_id": "S_R1_stain", "damage_type": "污渍", "is_non_human": false, "threshold": "液体或外部污染视为人为"},
+ "error": null}
+```
 
-| 方案 | 做法 | 代价 |
+### 3.4 `retrieve("P003", ["裂痕"])`：家电 R2 未定义裂痕标准 → 3 跳 + 证据 null（不是 E02）
+
+```json
+{"path_nodes": ["Product:P003", "Category:C_APPLIANCE", "Rule:R2", "Window:W_R2"],
+ "path_rels": ["BelongsTo", "AppliesTo", "HasWindow"],
+ "hops": 3, "rule_ids": ["R2"], "category_id": "C_APPLIANCE",
+ "rule_evidence": null, "error": null}
+```
+
+### 3.5 `retrieve("P999", ["裂痕"])`：商品不存在 → E02
+
+```json
+{"path_nodes": [], "path_rels": [], "hops": 0, "rule_ids": [],
+ "category_id": null, "rule_evidence": null, "error": "E02"}
+```
+
+### 3.6 三条规则的代表商品（`q_rule_1` 原样输出）
+
+```json
+[{"path_nodes": ["Product:P001", "Category:C_MOBILE", "Rule:R1", "Window:W_R1"], "path_rels": ["BelongsTo", "AppliesTo", "HasWindow"], "hops": 3, "rule_ids": ["R1"]}]
+[{"path_nodes": ["Product:P003", "Category:C_APPLIANCE", "Rule:R2", "Window:W_R2"], "path_rels": ["BelongsTo", "AppliesTo", "HasWindow"], "hops": 3, "rule_ids": ["R2"]}]
+[{"path_nodes": ["Product:P005", "Category:C_APPAREL", "Rule:R3", "Window:W_R3"], "path_rels": ["BelongsTo", "AppliesTo", "HasWindow"], "hops": 3, "rule_ids": ["R3"]}]
+```
+
+### 3.7 `q_rule_3`，`P001` + `damage_type=null`：展开 R1 全部 4 条标准
+
+```json
+[{"path_nodes": ["Product:P001","Category:C_MOBILE","Rule:R1","Window:W_R1","Standard:S_R1_pkg"],   "path_rels": ["BelongsTo","AppliesTo","HasWindow","HasStandard"], "hops": 4, "rule_ids": ["R1"]},
+ {"path_nodes": ["Product:P001","Category:C_MOBILE","Rule:R1","Window:W_R1","Standard:S_R1_stain"], "path_rels": ["BelongsTo","AppliesTo","HasWindow","HasStandard"], "hops": 4, "rule_ids": ["R1"]},
+ {"path_nodes": ["Product:P001","Category:C_MOBILE","Rule:R1","Window:W_R1","Standard:S_R1_missing"],"path_rels": ["BelongsTo","AppliesTo","HasWindow","HasStandard"], "hops": 4, "rule_ids": ["R1"]},
+ {"path_nodes": ["Product:P001","Category:C_MOBILE","Rule:R1","Window:W_R1","Standard:S_R1_crack"],  "path_rels": ["BelongsTo","AppliesTo","HasWindow","HasStandard"], "hops": 4, "rule_ids": ["R1"]}]
+```
+
+## 4. 空结果与异常行为（对齐契约 §5）
+
+| 输入 | 行为 | 归属 |
 | --- | --- | --- |
-| A（推荐） | 增加第 16 字段 `rule_evidence: {window_days, damage_type, is_non_human, threshold}`，由 A 写入 | 改契约一行 + C 的 `state.py` 加字段；裁决可完全数据驱动，不硬编码 |
-| B（零改契约） | `standard_id` 生成时带标记，如 `S_R1_crack_nh1` | 不动契约，但让主键承担语义；已有数据需重灌，且 `nh1` 可读性差 |
+| 商品不存在（P999） | 0 行 / `error=E02` | E02 |
+| 品类无规则（P007–P010） | 0 行 / `error=E02` | E02 |
+| 规则存在但破损类型未被标准覆盖（P003 裂痕） | 3 跳 + `rule_evidence=null`、`error=null` | 非 E02，由 `decide` 转需人工 |
+| 窗口外 | 3 跳（不取标准） | 非 E02；C 取 `outside_window_decision`（当前 `不可退换`） |
+| 规则缺窗口（人为删边） | 0 行；`init_graph --verify-only` 同时报规则缺口 | E02 / 数据缺陷 |
 
-在 v1.1 定稿前，`decide` 只能按 `rule_ids` + `damage_types` 做粗判，R1 的"人为破损不该可退换"这一条会判不准——这是本周已知缺口，已在自查表"未完成"里记录。
+## 5. 跳数口径（契约 §3.1 + D2-1 标注对齐）
+
+| 路径 | hops | 节点数 | 触发条件 |
+| --- | --- | --- | --- |
+| 商品 → 品类 → 规则 → 时间窗口 | 3 | 4 | 窗口外；或破损类型未被该规则标准覆盖 |
+| 商品 → 品类 → 规则 → 破损标准 | 3 | 4 | 契约保留形状，本项目不单独使用 |
+| 商品 → 品类 → 规则 → 窗口 → 破损标准 | 4 | 5 | 窗口内且命中标准 |
+
+不变量：`节点数 = hops + 1`、`len(path_rels) = hops`。第 4 跳的起点是 `Rule`（`Rule-[:HasStandard]->Standard`），`path_nodes` 记访问顺序。
+
+## 5.1 `rule_evidence=null` 的两种情况（C 必须区分）
+
+1. **窗口外**：`q_window` 返回 `days` 与 `outside_window_decision`，C 判 `signed_days > days` → 取结论（`不可退换`）；
+2. **窗口内但标准未覆盖**：C 判 `signed_days <= days` 且 `rule_evidence=null` → `需人工`。
+
+v1.1 §8.1 原文写"null 一律需人工"，与本条会冲突；按第 1 条优先，等 D 在 v1.2 补一句说明。
+
+## 6. 确定性
+
+所有查询带 `ORDER BY`；多行时按 `rule_id`（必要时加 `damage_type`）排序取首条；`retrieve()` 自测含"同一输入两次结果完全一致"用例。
+
+## 7. 与第 1 周口径的差异（需注意）
+
+1. **标准由 9 条减为 7 条**：R1 4 条（裂痕/缺件/包装破损/污渍）、R2 1 条（无明显破损）、R3 2 条（污渍/缺件）。标准按规则条款裁剪，不强制 5 类全覆盖。
+2. **`standard_id` 的 slug**：包装破损 `package` → `pkg`（与 D2-1 的 `S_R1_pkg` 对齐）。
+3. **品类改名**：`C_CLOTHING` → `C_APPAREL`。
+4. **商品目录重排**：P003/P004 = 空调/洗衣机（家电），P005/P006 = 卫衣/夹克（服饰）。
+5. **新增 `Rule.outside_window_decision`**：窗口外结论统一为 `不可退换`（与 D2-1 的 t_004 / t_015 标注一致），由 `q_window` 返回，C 直接取。
+6. **规模**：40/35 → **38/33**（结构 28 + 订单 10；关系 23 + 订单 10）。
+
+## 8. 实测记录（2026-12-06）
+
+| # | 输入 | 行数 | hops | 说明 |
+| --- | --- | --- | --- | --- |
+| 1 | q_rule_1 P001 | 1 | [3] | R1，7 天 |
+| 2 | q_rule_1 P003 | 1 | [3] | R2，15 天 |
+| 3 | q_rule_1 P005 | 1 | [3] | R3，7 天 |
+| 4 | q_rule_1 P007 | 0 | [] | C_DIGITAL 无规则 → E02 |
+| 5 | q_rule_1 P999 | 0 | [] | 商品不存在 |
+| 6 | q_rule_2 P001 + 裂痕 | 1 | [4] | S_R1_crack |
+| 7 | q_rule_2 P001 + 污渍 | 1 | [4] | S_R1_stain（人为） |
+| 8 | q_rule_2 P003 + 裂痕 | 0 | [] | R2 无此标准（节点层回落 3 跳） |
+| 9 | q_rule_3 P001 + null | 4 | [4,4,4,4] | R1 四条标准 |
+| 10 | q_rule_3 P005 + null | 2 | [4,4] | R3 两条标准 |
+| 11 | retrieve(P001, 裂痕, 9) | 1 | [3] | 窗口外 |
+| 12 | retrieve(P001, 裂痕) 连跑两次 | 1/1 | 一致 | 确定性 |

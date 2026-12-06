@@ -8,7 +8,7 @@
 //       damage_type  破损类型（选填，传 null 则展开全部标准）
 //       Browser 用法 -> :param product_id => 'P007'
 // 返回：path_nodes / path_rels / hops / rule_ids  四个字段，字段名逐字固定
-//       path_nodes 为 array<string>，元素格式 "Type:id"（接口契约 v1.0 §3）
+//       path_nodes 为 array<string>，元素格式 "Type:id"（接口契约 v1.1 §3）
 // 跳数：含破损标准 4 跳（5 节点），未命中标准时退回 3 跳窗口路径（4 节点）
 // 空结果：商品不存在、品类无规则、或规则缺窗口时返回 0 行（不抛异常）
 // 确定性：按 rule_id + damage_type 排序，同一输入两次结果一致

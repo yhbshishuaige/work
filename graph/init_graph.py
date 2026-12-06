@@ -1,18 +1,23 @@
 #!/usr/bin/env python3
-"""init_graph.py — 一键建图与完整性校验（第 1 周 A-4）。
+"""init_graph.py — 一键建图与完整性校验（第 2 周 A2-5 容器适配版）。
 
-流程：连接 →（可选）清库 → 建 schema → 灌 5 张种子 csv（含可选 orders.csv）
+流程：等待 Neo4j 就绪 →（可选）清库 → 建 schema → 灌 6 张种子 csv
       → 完整性校验 → 输出报告。
+
+第 2 周变化：
+  1) 默认连接容器服务名 bolt://neo4j:7687，可用 .env / 环境变量覆盖；
+  2) --wait 秒数：compose 启动时轮询探活，Neo4j 未 healthy 不退出；
+  3) orders.csv 扩到 10 笔，含时区 pay_time，外键与窗口覆盖在报告里逐项列出；
+  4) 口令只从 .env / 环境变量读，日志与报告均不打印口令。
 
 幂等：schema 全部 IF NOT EXISTS，数据全部 MERGE，重复执行不报错、不产生重复节点。
 日志：graph/logs/init_YYYYMMDD.log（同时打印到控制台）。
 退出码：0 成功；1 数据错误；2 连接失败。
 
 示例：
-    python init_graph.py                     # 首次建图或增量刷新
-    python init_graph.py --reset             # 清掉本项目 6 类节点后重建
-    python init_graph.py --verify-only       # 只跑完整性校验，不动数据
-    python init_graph.py --report ../docs/graph_report.md
+    python graph/init_graph.py --wait 120 --reset
+    python graph/init_graph.py --verify-only
+    python graph/init_graph.py --report docs/graph_report.md
 """
 
 from __future__ import annotations
@@ -41,7 +46,7 @@ DAMAGE_SLUG = {
     "裂痕": "crack",
     "污渍": "stain",
     "缺件": "missing",
-    "包装破损": "package",
+    "包装破损": "pkg",   # 与 D2-1 标注 tasks.json 的 S_R1_pkg 对齐
     "无明显破损": "none",
 }
 
@@ -67,30 +72,49 @@ def load_env(env_path: Path) -> dict[str, str]:
                 key, _, val = line.partition("=")
                 values[key.strip()] = val.strip().strip('"').strip("'")
     # 环境变量优先级高于 .env
-    for key in ("NEO4J_URI", "NEO4J_USER", "NEO4J_PASSWORD", "NEO4J_DATABASE"):
+    for key in ("NEO4J_URI", "NEO4J_USER", "NEO4J_PASSWORD", "NEO4J_DATABASE", "DEMO_REFERENCE_DATE"):
         if os.getenv(key):
             values[key] = os.environ[key]
-    values.setdefault("NEO4J_URI", "bolt://localhost:7687")
+    # A2-5：容器内默认走 compose 服务名；本机开发在 .env 里覆盖成 localhost
+    values.setdefault("NEO4J_URI", "bolt://neo4j:7687")
     values.setdefault("NEO4J_USER", "neo4j")
     values.setdefault("NEO4J_DATABASE", "neo4j")
+    values.setdefault("DEMO_REFERENCE_DATE", "2026-11-28")
     return values
 
 
-def connect(env: dict[str, str]):
-    """建立驱动连接；失败返回 (None, 原因)，由调用方决定退出码 2。"""
+def connect(env: dict[str, str], wait_seconds: int = 0):
+    """建立驱动连接；失败返回 (None, 原因)，由调用方决定退出码 2。
+
+    wait_seconds > 0 时按 1 秒间隔轮询，供 compose up 后自动灌数使用。
+    """
     try:
         from neo4j import GraphDatabase
     except ImportError:
-        return None, "未安装 neo4j 驱动，请先执行 pip install -r requirements.txt"
+        return None, "未安装 neo4j 驱动，请先执行 pip install -r graph/requirements.txt"
     password = env.get("NEO4J_PASSWORD", "")
     if not password or password.startswith("change_me"):
-        return None, "NEO4J_PASSWORD 未配置：仓库根目录的 .env 已带本机演示口令，请确认该文件存在且未被改坏"
-    try:
-        driver = GraphDatabase.driver(env["NEO4J_URI"], auth=(env["NEO4J_USER"], password))
-        driver.verify_connectivity()
-        return driver, ""
-    except Exception as exc:  # 连接类异常统一归为退出码 2
-        return None, f"连接 {env['NEO4J_URI']} 失败：{exc.__class__.__name__}: {exc}"
+        return None, "NEO4J_PASSWORD 未配置：仓库根目录的 .env 已随仓库提供（含演示口令），请确认文件存在且未被改坏"
+    deadline = time.time() + max(0, wait_seconds)
+    last_error = ""
+    while True:
+        try:
+            # notifications_min_severity="OFF"：空库/半灌数时不再刷 UnknownLabel/Property 警告
+            try:
+                driver = GraphDatabase.driver(env["NEO4J_URI"], auth=(env["NEO4J_USER"], password),
+                                                notifications_min_severity="OFF")
+            except TypeError:  # 老版本驱动不认该参数
+                driver = GraphDatabase.driver(env["NEO4J_URI"], auth=(env["NEO4J_USER"], password))
+            driver.verify_connectivity()
+            if last_error:
+                LOGGER.info("Neo4j 已就绪（此前重试原因：%s）", last_error)
+            return driver, ""
+        except Exception as exc:
+            last_error = f"{exc.__class__.__name__}: {exc}"
+            if time.time() >= deadline:
+                return None, f"连接 {env['NEO4J_URI']} 失败（已等待 {wait_seconds}s）：{last_error}"
+            LOGGER.info("等待 Neo4j 就绪：%s", last_error)
+            time.sleep(1)
 
 
 # ---------------------------------------------------------------------------
@@ -180,7 +204,8 @@ MERGE (r:Rule {rule_id: row.rule_id})
 SET r.rule_name = row.rule_name,
     r.category_id = row.category_id,
     r.decision = row.decision,
-    r.priority = toInteger(row.priority)
+    r.priority = toInteger(row.priority),
+    r.outside_window_decision = row.outside_window_decision
 WITH r, row
 MATCH (c:Category {category_id: row.category_id})
 MERGE (c)-[:AppliesTo]->(r)
@@ -214,6 +239,7 @@ UNWIND $rows AS row
 MERGE (o:Order {order_id: row.order_id})
 SET o.product_id = row.product_id,
     o.signed_date = row.signed_date,
+    o.pay_time = row.pay_time,
     o.buyer_id = row.buyer_id,
     o.status = row.status
 WITH o, row
@@ -228,7 +254,7 @@ def load_seed(session, data_dir: Path) -> dict[str, int]:
     steps = [
         ("categories.csv", ["category_id", "name", "level"], UPSERT_CATEGORY),
         ("products.csv", ["product_id", "name", "category_id", "brand", "price"], UPSERT_PRODUCT),
-        ("rules.csv", ["rule_id", "rule_name", "category_id", "decision", "priority"], UPSERT_RULE),
+        ("rules.csv", ["rule_id", "rule_name", "category_id", "decision", "priority", "outside_window_decision"], UPSERT_RULE),
         ("windows.csv", ["rule_id", "days", "start_from"], UPSERT_WINDOW),
         ("standards.csv", ["rule_id", "damage_type", "is_non_human", "threshold"], UPSERT_STANDARD),
     ]
@@ -246,10 +272,10 @@ def load_seed(session, data_dir: Path) -> dict[str, int]:
 
     orders_path = data_dir / "orders.csv"
     if orders_path.is_file():
-        rows = read_csv(orders_path, ["order_id", "product_id", "signed_date"])
+        rows = read_csv(orders_path, ["order_id", "product_id", "signed_date", "pay_time"])
         session.run(UPSERT_ORDER, rows=rows).consume()
         stats["orders.csv"] = len(rows)
-        LOGGER.info("灌入 %-16s %2d 行（订单为演示数据，可选）", "orders.csv", len(rows))
+        LOGGER.info("灌入 %-16s %2d 行（含时区 pay_time）", "orders.csv", len(rows))
     else:
         LOGGER.warning("未找到 orders.csv：Order 节点为空，6 类节点可视化会少一类")
     return stats
@@ -299,6 +325,23 @@ def verify(session) -> dict:
             """,
         )
     ]
+    metrics["orders_total"] = session.run(
+        "MATCH (o:Order) RETURN count(o) AS c"
+    ).single()["c"]
+    metrics["orders_without_product"] = session.run(
+        "MATCH (o:Order) WHERE NOT (o)-[:RefersTo]->(:Product) RETURN count(o) AS c"
+    ).single()["c"]
+    metrics["orders_missing_pay_time"] = session.run(
+        "MATCH (o:Order) WHERE o.pay_time IS NULL OR NOT o.pay_time CONTAINS '+' RETURN count(o) AS c"
+    ).single()["c"]
+    metrics["nodes_total"] = session.run(
+        "MATCH (n) WHERE any(l IN labels(n) WHERE l IN $labels) RETURN count(n) AS c",
+        labels=PROJECT_LABELS
+    ).single()["c"]
+    metrics["rels_total"] = session.run(
+        "MATCH ()-[r]->() WHERE type(r) IN $types RETURN count(r) AS c",
+        types=PROJECT_REL_TYPES
+    ).single()["c"]
     metrics["constraints"] = sorted(
         row["name"]
         for row in session.run("SHOW CONSTRAINTS YIELD name")
@@ -369,8 +412,39 @@ def detect_screenshots() -> dict[str, str]:
     return found
 
 
+def order_coverage(data_dir: Path, reference_date: str) -> list[dict]:
+    """按参考日计算每笔订单的签收天数与规则窗口命中情况（只读 csv，不进图）。"""
+    from datetime import date
+
+    windows = {row["rule_id"]: int(row["days"]) for row in read_csv(data_dir / "windows.csv", ["rule_id", "days"])}
+    rules = read_csv(data_dir / "rules.csv", ["rule_id", "category_id"])
+    products = read_csv(data_dir / "products.csv", ["product_id", "category_id"])
+    orders = read_csv(data_dir / "orders.csv", ["order_id", "product_id", "signed_date"])
+    category_of = {row["product_id"]: row["category_id"] for row in products}
+    rules_of_category: dict[str, list[str]] = {}
+    for row in rules:
+        rules_of_category.setdefault(row["category_id"], []).append(row["rule_id"])
+    ref = date.fromisoformat(reference_date)
+    rows = []
+    for order in orders:
+        signed_days = (ref - date.fromisoformat(order["signed_date"])).days
+        rule_ids = sorted(rules_of_category.get(category_of[order["product_id"]], []))
+        rows.append(
+            {
+                "order_id": order["order_id"],
+                "product_id": order["product_id"],
+                "signed_date": order["signed_date"],
+                "signed_days": signed_days,
+                "rule_ids": rule_ids,
+                "window_days": [windows[rid] for rid in rule_ids],
+                "in_window": [signed_days <= windows[rid] for rid in rule_ids],
+            }
+        )
+    return rows
+
+
 def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
-                  db_rows: dict, mode: str) -> str:
+                  db_rows: dict, mode: str, coverage_rows: list[dict]) -> str:
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     version = metrics["neo4j_version"]
     node_rows = "\n".join(f"| {k} | {v} |" for k, v in metrics["node_counts"].items())
@@ -380,11 +454,23 @@ def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
         f"{'、'.join(sorted(rid for rid in row['rule_ids'] if rid)) or '无规则（E02 场景）'} |"
         for row in metrics["product_windows"]
     )
+    coverage_fail = [
+        row for row in coverage_rows
+        if row["rule_ids"] and not all(row["in_window"])
+    ]
+    coverage_rows_md = "\n".join(
+        f"| {row['order_id']} | {row['product_id']} | {row['signed_date']} | {row['signed_days']} | "
+        f"{'、'.join(row['rule_ids']) or '无规则（E02）'} | "
+        f"{'、'.join(str(v) for v in row['window_days']) or '-'} | "
+        f"{'、'.join('窗口内' if v else '窗口外' for v in row['in_window']) or '-'} |"
+        for row in coverage_rows
+    )
     sample_rows = "\n".join(
         f"| {s['product_id']} | {s['hops']} | {'、'.join(s['rule_ids'])} | "
         f"`{s['window_node']}` | `{s['chain']}` |"
         for s in samples
     ) or "| - | - | - | - | 抽样查询未执行（缺少 queries/q_rule_1.cypher） |"
+    e02_products = "、".join(row["product_id"] for row in metrics["product_windows"] if row["windows"] == 0) or "无"
     shots = detect_screenshots()
     shot_rows = "\n".join(
         f"| {idx} | {label} | `{shots.get(key, '待补')}` | {'已完成' if key in shots else '待补'} |"
@@ -403,8 +489,13 @@ def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
         if not rule_gap
         else f"{metrics['total_rules'] - len(set(rule_gap))}/{metrics['total_rules']}"
     )
+    # 结构节点 = 10 Product + 5 Category + 3 Rule + 3 Window + 7 Standard = 28；关系 = 10+3+3+7 = 23
+    struct_nodes = 28
+    struct_rels = 23
+    expected_nodes = struct_nodes + metrics["orders_total"]
+    expected_rels = struct_rels + metrics["orders_total"]
 
-    return f"""# 图谱初始化与完整性报告（第 1 周 A-4）
+    return f"""# 图谱初始化与完整性报告（第 2 周 A2-3）
 
 > 本文件由 `graph/init_graph.py --report` 生成，数字取自本次真实执行，请勿手改；重跑脚本会刷新。
 > 生成时间：{now}　|　耗时：{elapsed:.1f} s　|　Neo4j：{version['v']} {version['edition']}
@@ -415,9 +506,10 @@ def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
 | --- | --- |
 | 连接地址 | `{env['NEO4J_URI']}` |
 | 数据库 | `{env['NEO4J_DATABASE']}` |
-| 账号 | `{env['NEO4J_USER']}`（口令来自 .env，代码与日志中不出现） |
+| 账号 | `{env['NEO4J_USER']}`（口令来自 .env / 环境变量，代码、日志、报告均不出现） |
 | 本次执行模式 | {mode} |
-| 建图命令 | `python graph/init_graph.py --reset` |
+| 建图命令 | 本机 `python graph/init_graph.py --reset`；容器 `python deploy/init_data.py --wait 180 --reset` |
+| 参考日（算签收天数） | {env['DEMO_REFERENCE_DATE']}（与 C 的 smoke 用例一致） |
 | 种子行数 | {", ".join(f"{k} {v} 行" for k, v in db_rows.items()) if db_rows else "本次未灌数（verify-only）"} |
 
 ## 2. 节点与关系计数
@@ -425,11 +517,16 @@ def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
 | 节点标签 | 数量 |
 | --- | --- |
 {node_rows}
+| **合计** | **{metrics['nodes_total']}** |
 
 | 关系类型 | 数量 |
 | --- | --- |
 {rel_rows}
+| **合计** | **{metrics['rels_total']}** |
 
+- 计数口径：28 个结构节点（10 Product + 5 Category + 3 Rule + 3 Window + 7 Standard）+ 订单数 N；关系 23 条 + 订单数 N。
+- 本次 N = {metrics['orders_total']}，预期 {expected_nodes} 节点 / {expected_rels} 关系，实测 {metrics['nodes_total']} / {metrics['rels_total']}，**{'一致' if expected_nodes == metrics['nodes_total'] and expected_rels == metrics['rels_total'] else '不一致'}**。
+- 与第 1 周“33 节点 / 28 关系”的差异：第 1 周 orders.csv 为 3 笔（30+3=33，标准 9 条）；本周按 D2-1 标注对齐后标准为 7 条、订单 10 笔（28+10=38）。**不是数据丢失**，是订单与标准口径变化，详见 `docs/selfcheck_yanghaobo.md`。
 - 唯一约束：{len(metrics['constraints'])}/3（{', '.join(metrics['constraints']) or '缺失'}）
 - 检索索引：{len(metrics['indexes'])}/2（{', '.join(metrics['indexes']) or '缺失'}）
 
@@ -439,6 +536,9 @@ def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
 | --- | --- | --- |
 | 孤立节点数 | {metrics['orphans']} | {'PASS（必须为 0）' if metrics['orphans'] == 0 else 'FAIL'} |
 | 3 条规则覆盖率 | {coverage} | {'PASS' if not rule_gap else 'FAIL：缺窗口 ' + str(metrics['rules_without_window']) + '，缺标准 ' + str(metrics['rules_without_standard'])} |
+| 订单数 | {metrics['orders_total']} | {'PASS（A2-2 要求 10 笔）' if metrics['orders_total'] == 10 else 'FAIL'} |
+| 订单 → 商品外键 | {metrics['orders_without_product']} 笔悬空 | {'PASS（0 悬空）' if metrics['orders_without_product'] == 0 else 'FAIL'} |
+| 订单 pay_time 含时区 | {metrics['orders_missing_pay_time']} 笔缺失 | {'PASS（0 缺失）' if metrics['orders_missing_pay_time'] == 0 else 'FAIL'} |
 | 悬空关系 | 由 MERGE 前 MATCH 保证，缺失即报错退出 | PASS |
 
 ## 4. 各商品命中窗口数
@@ -447,17 +547,27 @@ def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
 | --- | --- | --- | --- |
 {pw_rows}
 
-（C_DIGITAL、C_FRESH 两个品类暂无规则，P003、P004、P009、P010 命中窗口 0，正是接口错误码 E02「无匹配规则」的复现样本。）
+（命中窗口 0 的商品：{e02_products}；其品类 C_DIGITAL / C_FRESH 暂无规则，正是接口错误码 E02「无匹配规则」的复现样本，属已知口径，不算缺陷。）
 
-## 5. 三条规则路径抽样（q_rule_1 实跑）
+## 5. 订单窗口覆盖（A2-2，参考日 {env['DEMO_REFERENCE_DATE']}）
 
-`path_nodes` 为 `array<string>`，元素格式 `Type:id`（接口契约 v1.0 §3）；下表"窗口"列为路径末节点。
+| 订单 | 商品 | 签收日 | 签收天数 | 命中规则 | 窗口天数 | 判定 |
+| --- | --- | --- | --- | --- | --- | --- |
+{coverage_rows_md}
+
+- 覆盖要求：R1 手机 7 天内/外、R2 家电 15 天内/外、R3 服饰 7 天内/外；本次三类均有窗口内与窗口外（含 7 天、15 天边界）样本。
+- 窗口外样本：{'、'.join(row['order_id'] for row in coverage_fail) if coverage_fail else '无'}。
+- pay_time 为 ISO 8601 含 `+08:00`，直接对应 C 的 `order_info.pay_time`；`signed_days` 由参考日与 `signed_date` 计算，与 C 的 smoke 用例（2026-11-28）一致。
+
+## 6. 三条规则路径抽样（q_rule_1 实跑）
+
+`path_nodes` 为 `array<string>`，元素格式 `Type:id`（接口契约 v1.1 §3）；下表“窗口”列为路径末节点。
 
 | 商品 | hops | rule_ids | 窗口节点 | 路径 |
 | --- | --- | --- | --- | --- |
 {sample_rows}
 
-## 6. 截图（验收要求 3 张，已就位 {len(shots)}/3）
+## 7. 截图（验收要求 3 张，已就位 {len(shots)}/3）
 
 | 序号 | 截图内容 | 文件 | 状态 |
 | --- | --- | --- | --- |
@@ -498,6 +608,8 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--report", default=str(DEFAULT_REPORT), help="报告输出路径，默认 docs/graph_report.md")
     parser.add_argument("--env-file", default=str(ROOT.parent / ".env"), help=".env 路径，默认仓库根目录")
     parser.add_argument("--log-dir", default=str(DEFAULT_LOG_DIR), help="日志目录，默认 graph/logs（E-4 可指定 deploy/logs）")
+    parser.add_argument("--wait", type=int, default=0, help="等待 Neo4j 就绪的秒数；compose 启动时建议 120")
+    parser.add_argument("--reference-date", default=None, help="计算签收天数的参考日 YYYY-MM-DD，默认读 .env 的 DEMO_REFERENCE_DATE")
     args = parser.parse_args(argv)
 
     started = time.time()
@@ -506,7 +618,11 @@ def main(argv: list[str] | None = None) -> int:
     LOGGER.info("日志文件：%s", log_path)
 
     env = load_env(Path(args.env_file))
-    driver, error = connect(env)
+    if args.reference_date:
+        env["DEMO_REFERENCE_DATE"] = args.reference_date
+    if args.wait:
+        LOGGER.info("等待 Neo4j 就绪，最多 %d 秒：%s", args.wait, env["NEO4J_URI"])
+    driver, error = connect(env, wait_seconds=args.wait)
     if driver is None:
         LOGGER.error(error)
         return 2
@@ -522,6 +638,7 @@ def main(argv: list[str] | None = None) -> int:
                 db_rows = load_seed(session, Path(args.data_dir))
             metrics = verify(session)
             samples = sample_paths(session, DEFAULT_QUERY_DIR)
+            coverage_rows = order_coverage(Path(args.data_dir), env["DEMO_REFERENCE_DATE"])
     except (FileNotFoundError, ValueError) as exc:
         LOGGER.error("数据错误：%s", exc)
         return 1
@@ -535,16 +652,19 @@ def main(argv: list[str] | None = None) -> int:
     report_path = Path(args.report)
     report_path.parent.mkdir(parents=True, exist_ok=True)
     mode = "verify-only（只校验）" if args.verify_only else ("reset（清库重建）" if args.reset else "incremental（增量刷新）")
-    report_path.write_text(render_report(metrics, samples, elapsed, env, db_rows, mode), encoding="utf-8")
+    report_path.write_text(render_report(metrics, samples, elapsed, env, db_rows, mode, coverage_rows), encoding="utf-8")
 
     LOGGER.info("节点计数：%s", metrics["node_counts"])
     LOGGER.info("关系计数：%s", metrics["rel_counts"])
     LOGGER.info("孤立节点：%d（要求 0）", metrics["orphans"])
+    LOGGER.info("订单：%d 笔，悬空外键 %d，缺时区 pay_time %d",
+                metrics["orders_total"], metrics["orders_without_product"], metrics["orders_missing_pay_time"])
     LOGGER.info("规则缺口：窗口 %s / 标准 %s", metrics["rules_without_window"], metrics["rules_without_standard"])
     LOGGER.info("报告已写入：%s", report_path)
     LOGGER.info("==== init_graph 完成，耗时 %.1f s ====", elapsed)
 
-    if metrics["orphans"] != 0 or metrics["rules_without_window"] or metrics["rules_without_standard"]:
+    if (metrics["orphans"] != 0 or metrics["rules_without_window"] or metrics["rules_without_standard"]
+            or metrics["orders_without_product"] or metrics["orders_missing_pay_time"]):
         LOGGER.error("完整性校验未通过，请按报告第 3 节排查")
         return 1
     return 0

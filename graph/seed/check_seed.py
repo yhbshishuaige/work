@@ -1,9 +1,14 @@
 #!/usr/bin/env python3
-"""check_seed.py — 种子数据静态校验（第 1 周 A-2）。
+"""check_seed.py — 种子数据静态校验（第 2 周 A2-2 版）。
 
 不依赖 Neo4j，只读 graph/seed/ 下的 csv，做 10 项可核对检查：
 文件存在、UTF-8 无 BOM、表头与空行、行数、主键、枚举、外键、
-规则覆盖率、数值合法性、订单表（可选）。
+规则覆盖率、数值合法性、订单表（10 笔 + 含时区 pay_time）。
+
+第 2 周变化（仍保持 10 项检查）：orders.csv 由 3 笔补到 10 笔，新增 pay_time 列；
+rules.csv 新增 outside_window_decision 列（窗口外结论，第 2 周 D2-2 对齐时定稿）
+（ISO 8601 含 +08:00，供 C 的 order_info 五字段直接使用）；第 10 项同时校验
+signed_date 与 pay_time 的先后关系，并在末尾打印窗口覆盖摘要（信息项，不计入 PASS/FAIL）。
 
 用法：
     python check_seed.py                 # 校验脚本同目录下的 csv
@@ -32,16 +37,20 @@ OPTIONAL_FILES = ["orders.csv"]
 EXPECTED_HEADER = {
     "categories.csv": ["category_id", "name", "level", "parent_category_id"],
     "products.csv": ["product_id", "name", "category_id", "brand", "price"],
-    "rules.csv": ["rule_id", "rule_name", "category_id", "decision", "priority"],
+    "rules.csv": ["rule_id", "rule_name", "category_id", "decision", "priority", "outside_window_decision"],
     "windows.csv": ["rule_id", "days", "start_from"],
     "standards.csv": ["rule_id", "damage_type", "is_non_human", "threshold"],
-    "orders.csv": ["order_id", "product_id", "signed_date", "buyer_id", "status"],
+    "orders.csv": ["order_id", "product_id", "signed_date", "pay_time", "buyer_id", "status"],
 }
 
 MIN_ROWS = {"categories.csv": 5, "products.csv": 10, "rules.csv": 3, "windows.csv": 3, "standards.csv": 6}
 EXACT_ROWS = {"categories.csv": 5, "products.csv": 10, "rules.csv": 3}
 
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+PAY_TIME_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$")
+
+# 演示口径：签收天数按该参考日计算，与 C 的 smoke 用例（2026-11-28）一致
+REFERENCE_DATE = "2026-11-28"
 
 
 def display_width(text: str) -> int:
@@ -168,12 +177,15 @@ def main(argv: list[str] | None = None) -> int:
     for row in tables["rules.csv"]:
         if row["decision"] not in DECISIONS:
             enum_errors.append(f"rules.decision='{row['decision']}' 不在 {DECISIONS}")
+        outside = row.get("outside_window_decision", "")
+        if outside not in DECISIONS:
+            enum_errors.append(f"rules.outside_window_decision='{outside}' 不在 {DECISIONS}")
     for row in tables["standards.csv"]:
         if row["damage_type"] not in DAMAGE_TYPES:
             enum_errors.append(f"standards.damage_type='{row['damage_type']}' 不在 {DAMAGE_TYPES}")
         if row["is_non_human"].lower() not in {"true", "false"}:
             enum_errors.append(f"standards.is_non_human='{row['is_non_human']}' 只能是 true/false")
-    report.add("枚举：decision 3 值 / damage_type 5 值", not enum_errors, "\n".join(enum_errors))
+    report.add("枚举：decision / outside_window_decision 3 值，damage_type 5 值", not enum_errors, "\n".join(enum_errors))
 
     # 7. 外键
     category_ids = {row["category_id"] for row in tables["categories.csv"]}
@@ -232,15 +244,47 @@ def main(argv: list[str] | None = None) -> int:
             num_errors.append(f"rules {row['rule_id']}.priority='{row['priority']}' 非整数")
     report.add("数值字段合法（price/days/level/priority）", not num_errors, "\n".join(num_errors))
 
-    # 10. 订单表（可选交付物）
+    # 10. 订单表（A2-2 交付物：10 笔，含时区 pay_time）
     if "orders.csv" in tables:
-        order_errors = [f"orders {row['order_id']}.signed_date='{row['signed_date']}' 不是 YYYY-MM-DD"
-                        for row in tables["orders.csv"] if not DATE_PATTERN.match(row["signed_date"])]
-        report.add(f"订单表可选校验（{len(tables['orders.csv'])} 行）", not order_errors, "\n".join(order_errors))
+        order_errors = []
+        for row in tables["orders.csv"]:
+            if not DATE_PATTERN.match(row["signed_date"]):
+                order_errors.append(
+                    f"orders {row['order_id']}.signed_date='{row['signed_date']}' 不是 YYYY-MM-DD")
+            if not PAY_TIME_PATTERN.match(row["pay_time"]):
+                order_errors.append(
+                    f"orders {row['order_id']}.pay_time='{row['pay_time']}' 不是含 +08:00 的 ISO 8601")
+            elif row["signed_date"] and row["pay_time"][:10] > row["signed_date"]:
+                order_errors.append(
+                    f"orders {row['order_id']} 支付日期 {row['pay_time'][:10]} 晚于签收日期 {row['signed_date']}")
+        report.add(f"订单表校验（{len(tables['orders.csv'])} 行，含时区 pay_time）", not order_errors, "\n".join(order_errors))
     else:
         report.add("订单表可选校验（未提供 orders.csv）", True, "Order 节点将无种子数据，6 类节点可视化会缺一类")
 
     passed = report.render()
+
+    # 信息项：窗口覆盖摘要（不计入 PASS/FAIL，供 A2-2 验收对照）
+    if "orders.csv" in tables and "windows.csv" in tables:
+        from datetime import date
+        ref = date.fromisoformat(REFERENCE_DATE)
+        days_by_rule = {row["rule_id"]: int(row["days"]) for row in tables["windows.csv"]}
+        product_rule = {}
+        for product in tables["products.csv"]:
+            product_rule[product["product_id"]] = {
+                rule["rule_id"] for rule in tables["rules.csv"]
+                if rule["category_id"] == product["category_id"]
+            }
+        print("\n窗口覆盖摘要（参考日 %s；签收天数 = 参考日 - signed_date）：" % REFERENCE_DATE)
+        for row in tables["orders.csv"]:
+            rules = sorted(product_rule.get(row["product_id"], set()))
+            signed = (ref - date.fromisoformat(row["signed_date"])).days
+            if not rules:
+                print(f"  {row['order_id']} {row['product_id']} 签收 {signed:>3} 天 → 无规则（E02 场景）")
+            else:
+                marks = "、".join(
+                    f"{rid} {'窗口内' if signed <= days_by_rule[rid] else '窗口外'}" for rid in rules)
+                print(f"  {row['order_id']} {row['product_id']} 签收 {signed:>3} 天 → {marks}")
+
     return 0 if passed else 1
 
 
