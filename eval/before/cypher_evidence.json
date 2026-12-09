@@ -1,0 +1,1377 @@
+{
+  "generated": "2026-12-08T19:54:15.704846",
+  "uri": "bolt://localhost:7687",
+  "tasks": [
+    {
+      "task_id": "t_001",
+      "gold_path": [
+        "Product:P001",
+        "Category:C_MOBILE",
+        "Rule:R1",
+        "Window:W_R1",
+        "Standard:S_R1_crack"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P001 -[BelongsTo]-> Category:C_MOBILE",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P001",
+            "rid": "C_MOBILE"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_MOBILE -[AppliesTo]-> Rule:R1",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_MOBILE",
+            "rid": "R1"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R1 -[HasWindow]-> Window:W_R1",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R1",
+            "rid": "W_R1"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R1 -[HasStandard]-> Standard:S_R1_crack",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasStandard`]->(b:`Standard` {standard_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R1",
+            "rid": "S_R1_crack"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P001",
+          "Category:C_MOBILE",
+          "Rule:R1",
+          "Window:W_R1",
+          "Standard:S_R1_crack"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_ids": [
+          "R1"
+        ],
+        "category_id": "C_MOBILE",
+        "rule_evidence": {
+          "standard_id": "S_R1_crack",
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "长度≥5mm 或影响显示"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_002",
+      "gold_path": [
+        "Product:P002",
+        "Category:C_MOBILE",
+        "Rule:R1",
+        "Window:W_R1",
+        "Standard:S_R1_missing"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P002 -[BelongsTo]-> Category:C_MOBILE",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P002",
+            "rid": "C_MOBILE"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_MOBILE -[AppliesTo]-> Rule:R1",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_MOBILE",
+            "rid": "R1"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R1 -[HasWindow]-> Window:W_R1",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R1",
+            "rid": "W_R1"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R1 -[HasStandard]-> Standard:S_R1_missing",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasStandard`]->(b:`Standard` {standard_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R1",
+            "rid": "S_R1_missing"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P002",
+          "Category:C_MOBILE",
+          "Rule:R1",
+          "Window:W_R1",
+          "Standard:S_R1_missing"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_ids": [
+          "R1"
+        ],
+        "category_id": "C_MOBILE",
+        "rule_evidence": {
+          "standard_id": "S_R1_missing",
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "随机配件或机身边角缺失"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_003",
+      "gold_path": [
+        "Product:P001",
+        "Category:C_MOBILE",
+        "Rule:R1",
+        "Window:W_R1",
+        "Standard:S_R1_pkg"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P001 -[BelongsTo]-> Category:C_MOBILE",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P001",
+            "rid": "C_MOBILE"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_MOBILE -[AppliesTo]-> Rule:R1",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_MOBILE",
+            "rid": "R1"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R1 -[HasWindow]-> Window:W_R1",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R1",
+            "rid": "W_R1"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R1 -[HasStandard]-> Standard:S_R1_pkg",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasStandard`]->(b:`Standard` {standard_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R1",
+            "rid": "S_R1_pkg"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P001",
+          "Category:C_MOBILE",
+          "Rule:R1",
+          "Window:W_R1",
+          "Standard:S_R1_pkg"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_ids": [
+          "R1"
+        ],
+        "category_id": "C_MOBILE",
+        "rule_evidence": {
+          "standard_id": "S_R1_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且内部商品受损"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_004",
+      "gold_path": [
+        "Product:P002",
+        "Category:C_MOBILE",
+        "Rule:R1",
+        "Window:W_R1"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P002 -[BelongsTo]-> Category:C_MOBILE",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P002",
+            "rid": "C_MOBILE"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_MOBILE -[AppliesTo]-> Rule:R1",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_MOBILE",
+            "rid": "R1"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R1 -[HasWindow]-> Window:W_R1",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R1",
+            "rid": "W_R1"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P002",
+          "Category:C_MOBILE",
+          "Rule:R1",
+          "Window:W_R1"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow"
+        ],
+        "hops": 3,
+        "rule_ids": [
+          "R1"
+        ],
+        "category_id": "C_MOBILE",
+        "rule_evidence": null,
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_005",
+      "gold_path": [
+        "Product:P001",
+        "Category:C_MOBILE",
+        "Rule:R1",
+        "Window:W_R1",
+        "Standard:S_R1_stain"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P001 -[BelongsTo]-> Category:C_MOBILE",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P001",
+            "rid": "C_MOBILE"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_MOBILE -[AppliesTo]-> Rule:R1",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_MOBILE",
+            "rid": "R1"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R1 -[HasWindow]-> Window:W_R1",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R1",
+            "rid": "W_R1"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R1 -[HasStandard]-> Standard:S_R1_stain",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasStandard`]->(b:`Standard` {standard_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R1",
+            "rid": "S_R1_stain"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P001",
+          "Category:C_MOBILE",
+          "Rule:R1",
+          "Window:W_R1",
+          "Standard:S_R1_stain"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_ids": [
+          "R1"
+        ],
+        "category_id": "C_MOBILE",
+        "rule_evidence": {
+          "standard_id": "S_R1_stain",
+          "damage_type": "污渍",
+          "is_non_human": false,
+          "threshold": "液体或外部污染视为人为"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_006",
+      "gold_path": [
+        "Product:P002",
+        "Category:C_MOBILE",
+        "Rule:R1",
+        "Window:W_R1",
+        "Standard:S_R1_crack"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P002 -[BelongsTo]-> Category:C_MOBILE",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P002",
+            "rid": "C_MOBILE"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_MOBILE -[AppliesTo]-> Rule:R1",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_MOBILE",
+            "rid": "R1"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R1 -[HasWindow]-> Window:W_R1",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R1",
+            "rid": "W_R1"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R1 -[HasStandard]-> Standard:S_R1_crack",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasStandard`]->(b:`Standard` {standard_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R1",
+            "rid": "S_R1_crack"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P002",
+          "Category:C_MOBILE",
+          "Rule:R1",
+          "Window:W_R1",
+          "Standard:S_R1_crack"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_ids": [
+          "R1"
+        ],
+        "category_id": "C_MOBILE",
+        "rule_evidence": {
+          "standard_id": "S_R1_crack",
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "长度≥5mm 或影响显示"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_007",
+      "gold_path": [
+        "Product:P001",
+        "Category:C_MOBILE",
+        "Rule:R1",
+        "Window:W_R1",
+        "Standard:S_R1_crack"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P001 -[BelongsTo]-> Category:C_MOBILE",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P001",
+            "rid": "C_MOBILE"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_MOBILE -[AppliesTo]-> Rule:R1",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_MOBILE",
+            "rid": "R1"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R1 -[HasWindow]-> Window:W_R1",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R1",
+            "rid": "W_R1"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R1 -[HasStandard]-> Standard:S_R1_crack",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasStandard`]->(b:`Standard` {standard_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R1",
+            "rid": "S_R1_crack"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P001",
+          "Category:C_MOBILE",
+          "Rule:R1",
+          "Window:W_R1",
+          "Standard:S_R1_crack"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_ids": [
+          "R1"
+        ],
+        "category_id": "C_MOBILE",
+        "rule_evidence": {
+          "standard_id": "S_R1_crack",
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "长度≥5mm 或影响显示"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_008",
+      "gold_path": [
+        "Product:P003",
+        "Category:C_APPLIANCE",
+        "Rule:R2",
+        "Window:W_R2"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P003 -[BelongsTo]-> Category:C_APPLIANCE",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P003",
+            "rid": "C_APPLIANCE"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_APPLIANCE -[AppliesTo]-> Rule:R2",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_APPLIANCE",
+            "rid": "R2"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R2 -[HasWindow]-> Window:W_R2",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R2",
+            "rid": "W_R2"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P003",
+          "Category:C_APPLIANCE",
+          "Rule:R2",
+          "Window:W_R2"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow"
+        ],
+        "hops": 3,
+        "rule_ids": [
+          "R2"
+        ],
+        "category_id": "C_APPLIANCE",
+        "rule_evidence": null,
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_009",
+      "gold_path": [
+        "Product:P004",
+        "Category:C_APPLIANCE",
+        "Rule:R2",
+        "Window:W_R2"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P004 -[BelongsTo]-> Category:C_APPLIANCE",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P004",
+            "rid": "C_APPLIANCE"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_APPLIANCE -[AppliesTo]-> Rule:R2",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_APPLIANCE",
+            "rid": "R2"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R2 -[HasWindow]-> Window:W_R2",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R2",
+            "rid": "W_R2"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P004",
+          "Category:C_APPLIANCE",
+          "Rule:R2",
+          "Window:W_R2"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow"
+        ],
+        "hops": 3,
+        "rule_ids": [
+          "R2"
+        ],
+        "category_id": "C_APPLIANCE",
+        "rule_evidence": null,
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_010",
+      "gold_path": [
+        "Product:P003",
+        "Category:C_APPLIANCE",
+        "Rule:R2",
+        "Window:W_R2"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P003 -[BelongsTo]-> Category:C_APPLIANCE",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P003",
+            "rid": "C_APPLIANCE"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_APPLIANCE -[AppliesTo]-> Rule:R2",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_APPLIANCE",
+            "rid": "R2"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R2 -[HasWindow]-> Window:W_R2",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R2",
+            "rid": "W_R2"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P003",
+          "Category:C_APPLIANCE",
+          "Rule:R2",
+          "Window:W_R2"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow"
+        ],
+        "hops": 3,
+        "rule_ids": [
+          "R2"
+        ],
+        "category_id": "C_APPLIANCE",
+        "rule_evidence": null,
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_011",
+      "gold_path": [
+        "Product:P004",
+        "Category:C_APPLIANCE",
+        "Rule:R2",
+        "Window:W_R2"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P004 -[BelongsTo]-> Category:C_APPLIANCE",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P004",
+            "rid": "C_APPLIANCE"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_APPLIANCE -[AppliesTo]-> Rule:R2",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_APPLIANCE",
+            "rid": "R2"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R2 -[HasWindow]-> Window:W_R2",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R2",
+            "rid": "W_R2"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P004",
+          "Category:C_APPLIANCE",
+          "Rule:R2",
+          "Window:W_R2"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow"
+        ],
+        "hops": 3,
+        "rule_ids": [
+          "R2"
+        ],
+        "category_id": "C_APPLIANCE",
+        "rule_evidence": null,
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_012",
+      "gold_path": [
+        "Product:P003",
+        "Category:C_APPLIANCE",
+        "Rule:R2",
+        "Window:W_R2"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P003 -[BelongsTo]-> Category:C_APPLIANCE",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P003",
+            "rid": "C_APPLIANCE"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_APPLIANCE -[AppliesTo]-> Rule:R2",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_APPLIANCE",
+            "rid": "R2"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R2 -[HasWindow]-> Window:W_R2",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R2",
+            "rid": "W_R2"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P003",
+          "Category:C_APPLIANCE",
+          "Rule:R2",
+          "Window:W_R2"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow"
+        ],
+        "hops": 3,
+        "rule_ids": [
+          "R2"
+        ],
+        "category_id": "C_APPLIANCE",
+        "rule_evidence": null,
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_013",
+      "gold_path": [
+        "Product:P005",
+        "Category:C_APPAREL",
+        "Rule:R3",
+        "Window:W_R3",
+        "Standard:S_R3_stain"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P005 -[BelongsTo]-> Category:C_APPAREL",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P005",
+            "rid": "C_APPAREL"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_APPAREL -[AppliesTo]-> Rule:R3",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_APPAREL",
+            "rid": "R3"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R3 -[HasWindow]-> Window:W_R3",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R3",
+            "rid": "W_R3"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R3 -[HasStandard]-> Standard:S_R3_stain",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasStandard`]->(b:`Standard` {standard_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R3",
+            "rid": "S_R3_stain"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P005",
+          "Category:C_APPAREL",
+          "Rule:R3",
+          "Window:W_R3",
+          "Standard:S_R3_stain"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_ids": [
+          "R3"
+        ],
+        "category_id": "C_APPAREL",
+        "rule_evidence": {
+          "standard_id": "S_R3_stain",
+          "damage_type": "污渍",
+          "is_non_human": false,
+          "threshold": "油渍颜料等外部污染视为人为"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_014",
+      "gold_path": [
+        "Product:P006",
+        "Category:C_APPAREL",
+        "Rule:R3",
+        "Window:W_R3",
+        "Standard:S_R3_missing"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P006 -[BelongsTo]-> Category:C_APPAREL",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P006",
+            "rid": "C_APPAREL"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_APPAREL -[AppliesTo]-> Rule:R3",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_APPAREL",
+            "rid": "R3"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R3 -[HasWindow]-> Window:W_R3",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R3",
+            "rid": "W_R3"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R3 -[HasStandard]-> Standard:S_R3_missing",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasStandard`]->(b:`Standard` {standard_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R3",
+            "rid": "S_R3_missing"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P006",
+          "Category:C_APPAREL",
+          "Rule:R3",
+          "Window:W_R3",
+          "Standard:S_R3_missing"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_ids": [
+          "R3"
+        ],
+        "category_id": "C_APPAREL",
+        "rule_evidence": {
+          "standard_id": "S_R3_missing",
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "拉链或纽扣等配件缺失"
+        },
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_015",
+      "gold_path": [
+        "Product:P005",
+        "Category:C_APPAREL",
+        "Rule:R3",
+        "Window:W_R3"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P005 -[BelongsTo]-> Category:C_APPAREL",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P005",
+            "rid": "C_APPAREL"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_APPAREL -[AppliesTo]-> Rule:R3",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_APPAREL",
+            "rid": "R3"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R3 -[HasWindow]-> Window:W_R3",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R3",
+            "rid": "W_R3"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P005",
+          "Category:C_APPAREL",
+          "Rule:R3",
+          "Window:W_R3"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow"
+        ],
+        "hops": 3,
+        "rule_ids": [
+          "R3"
+        ],
+        "category_id": "C_APPAREL",
+        "rule_evidence": null,
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_016",
+      "gold_path": [
+        "Product:P006",
+        "Category:C_APPAREL",
+        "Rule:R3",
+        "Window:W_R3"
+      ],
+      "edges": [
+        {
+          "edge": "Product:P006 -[BelongsTo]-> Category:C_APPAREL",
+          "cypher": "MATCH (a:`Product` {product_id: $lid})-[:`BelongsTo`]->(b:`Category` {category_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "P006",
+            "rid": "C_APPAREL"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Category:C_APPAREL -[AppliesTo]-> Rule:R3",
+          "cypher": "MATCH (a:`Category` {category_id: $lid})-[:`AppliesTo`]->(b:`Rule` {rule_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "C_APPAREL",
+            "rid": "R3"
+          },
+          "rows": 1,
+          "match": true
+        },
+        {
+          "edge": "Rule:R3 -[HasWindow]-> Window:W_R3",
+          "cypher": "MATCH (a:`Rule` {rule_id: $lid})-[:`HasWindow`]->(b:`Window` {window_id: $rid}) RETURN a, b",
+          "params": {
+            "lid": "R3",
+            "rid": "W_R3"
+          },
+          "rows": 1,
+          "match": true
+        }
+      ],
+      "retrieve": {
+        "path_nodes": [
+          "Product:P006",
+          "Category:C_APPAREL",
+          "Rule:R3",
+          "Window:W_R3"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow"
+        ],
+        "hops": 3,
+        "rule_ids": [
+          "R3"
+        ],
+        "category_id": "C_APPAREL",
+        "rule_evidence": null,
+        "error": null
+      }
+    },
+    {
+      "task_id": "t_017",
+      "gold_path": [],
+      "edges": [],
+      "retrieve": null
+    },
+    {
+      "task_id": "t_018",
+      "gold_path": [],
+      "edges": [],
+      "retrieve": null
+    },
+    {
+      "task_id": "t_019",
+      "gold_path": [],
+      "edges": [],
+      "retrieve": null
+    },
+    {
+      "task_id": "t_020",
+      "gold_path": [],
+      "edges": [],
+      "retrieve": null
+    }
+  ],
+  "order_failures": [
+    {
+      "task_id": "t_001",
+      "order_id": "O20261129001",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": null,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_002",
+      "order_id": "O20261130002",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": null,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_003",
+      "order_id": "O20261128003",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 7,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_004",
+      "order_id": "O20261125004",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 9,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_005",
+      "order_id": "O20261130005",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": null,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_006",
+      "order_id": "O20261128006",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [
+        {
+          "order_id": "O20261128006",
+          "signed_date": "2026-11-27",
+          "product_id": "P002"
+        }
+      ],
+      "days_graph": 1,
+      "days_query": 7,
+      "status": "不匹配（天数冲突：图 1 天 vs 题面 7 天）"
+    },
+    {
+      "task_id": "t_007",
+      "order_id": "O20261203007",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": null,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_008",
+      "order_id": "O20261124008",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 10,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_009",
+      "order_id": "O20261120009",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 14,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_010",
+      "order_id": "O20261120010",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 15,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_011",
+      "order_id": "O20261126011",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 8,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_012",
+      "order_id": "O20261122012",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 12,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_013",
+      "order_id": "O20261201013",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 3,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_014",
+      "order_id": "O20261130014",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 5,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_015",
+      "order_id": "O20261126015",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 8,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_016",
+      "order_id": "O20261202016",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 2,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_017",
+      "order_id": "O20261201017",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 30,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_018",
+      "order_id": "O20261128018",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 6,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_019",
+      "order_id": "O20261130019",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 1,
+      "status": "不匹配（订单不存在）"
+    },
+    {
+      "task_id": "t_020",
+      "order_id": "O20261129020",
+      "cypher": "MATCH (o:Order {order_id: $oid})-[:RefersTo]->(p:Product) RETURN o.order_id AS order_id, o.signed_date AS signed_date, p.product_id AS product_id",
+      "rows": [],
+      "days_graph": null,
+      "days_query": 2,
+      "status": "不匹配（订单不存在）"
+    }
+  ],
+  "historical_mismatch": [
+    {
+      "case": "品类命名不一致",
+      "cypher": "MATCH (c:Category {category_id: $cid}) RETURN c.category_id AS id, c.name AS name",
+      "params": {
+        "cid": "C_CLOTHING"
+      },
+      "rows": [],
+      "note": "旧 seed 用 C_CLOTHING，标注为 C_APPAREL → 0 行；现库标准 ID 为 C_APPAREL"
+    },
+    {
+      "case": "standard_id 后缀不一致",
+      "cypher": "MATCH (s:Standard {standard_id: $sid}) RETURN s.standard_id AS id",
+      "params": {
+        "sid": "S_R1_package"
+      },
+      "rows": [],
+      "note": "旧 slug 为 package，标注为 S_R1_pkg → 0 行"
+    },
+    {
+      "case": "商品-品类映射不一致",
+      "cypher": "MATCH (p:Product {product_id: $pid})-[:BelongsTo]->(c:Category {category_id: $cid}) RETURN p.product_id AS pid, c.category_id AS cid",
+      "params": {
+        "pid": "P003",
+        "cid": "C_DIGITAL"
+      },
+      "rows": [],
+      "note": "旧 seed P003=笔记本（数码），标注 P003=空调（家电）→ 0 行"
+    },
+    {
+      "case": "商品不存在（E02 正确空结果）",
+      "cypher": "MATCH (p:Product {product_id: $pid}) RETURN p",
+      "params": {
+        "pid": "P999"
+      },
+      "rows": [],
+      "note": "不存在商品返回 0 行，不抛异常；节点层转 E02"
+    }
+  ]
+}

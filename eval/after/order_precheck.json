@@ -1,0 +1,208 @@
+{
+  "reference_date": "2026-11-28",
+  "order_ready": "20/20",
+  "missing_tasks": [],
+  "day_conflicts": [],
+  "rows": [
+    {
+      "task_id": "t_001",
+      "order_id": "O20261129001",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-25",
+      "signed_days_at_ref": 3,
+      "days_from_query": 3,
+      "product_id_in_graph": "P001",
+      "gold_product": "P001"
+    },
+    {
+      "task_id": "t_002",
+      "order_id": "O20261130002",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-25",
+      "signed_days_at_ref": 3,
+      "days_from_query": null,
+      "product_id_in_graph": "P002",
+      "gold_product": "P002"
+    },
+    {
+      "task_id": "t_003",
+      "order_id": "O20261128003",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-21",
+      "signed_days_at_ref": 7,
+      "days_from_query": 7,
+      "product_id_in_graph": "P001",
+      "gold_product": "P001"
+    },
+    {
+      "task_id": "t_004",
+      "order_id": "O20261125004",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-19",
+      "signed_days_at_ref": 9,
+      "days_from_query": 9,
+      "product_id_in_graph": "P002",
+      "gold_product": "P002"
+    },
+    {
+      "task_id": "t_005",
+      "order_id": "O20261130005",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-25",
+      "signed_days_at_ref": 3,
+      "days_from_query": null,
+      "product_id_in_graph": "P001",
+      "gold_product": "P001"
+    },
+    {
+      "task_id": "t_006",
+      "order_id": "O20261128006",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-21",
+      "signed_days_at_ref": 7,
+      "days_from_query": 7,
+      "product_id_in_graph": "P002",
+      "gold_product": "P002"
+    },
+    {
+      "task_id": "t_007",
+      "order_id": "O20261203007",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-26",
+      "signed_days_at_ref": 2,
+      "days_from_query": 2,
+      "product_id_in_graph": "P001",
+      "gold_product": "P001"
+    },
+    {
+      "task_id": "t_008",
+      "order_id": "O20261124008",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-18",
+      "signed_days_at_ref": 10,
+      "days_from_query": 10,
+      "product_id_in_graph": "P003",
+      "gold_product": "P003"
+    },
+    {
+      "task_id": "t_009",
+      "order_id": "O20261120009",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-14",
+      "signed_days_at_ref": 14,
+      "days_from_query": 14,
+      "product_id_in_graph": "P004",
+      "gold_product": "P004"
+    },
+    {
+      "task_id": "t_010",
+      "order_id": "O20261120010",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-13",
+      "signed_days_at_ref": 15,
+      "days_from_query": 15,
+      "product_id_in_graph": "P003",
+      "gold_product": "P003"
+    },
+    {
+      "task_id": "t_011",
+      "order_id": "O20261126011",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-20",
+      "signed_days_at_ref": 8,
+      "days_from_query": 8,
+      "product_id_in_graph": "P004",
+      "gold_product": "P004"
+    },
+    {
+      "task_id": "t_012",
+      "order_id": "O20261122012",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-16",
+      "signed_days_at_ref": 12,
+      "days_from_query": 12,
+      "product_id_in_graph": "P003",
+      "gold_product": "P003"
+    },
+    {
+      "task_id": "t_013",
+      "order_id": "O20261201013",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-25",
+      "signed_days_at_ref": 3,
+      "days_from_query": 3,
+      "product_id_in_graph": "P005",
+      "gold_product": "P005"
+    },
+    {
+      "task_id": "t_014",
+      "order_id": "O20261130014",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-23",
+      "signed_days_at_ref": 5,
+      "days_from_query": 5,
+      "product_id_in_graph": "P006",
+      "gold_product": "P006"
+    },
+    {
+      "task_id": "t_015",
+      "order_id": "O20261126015",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-20",
+      "signed_days_at_ref": 8,
+      "days_from_query": 8,
+      "product_id_in_graph": "P005",
+      "gold_product": "P005"
+    },
+    {
+      "task_id": "t_016",
+      "order_id": "O20261202016",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-26",
+      "signed_days_at_ref": 2,
+      "days_from_query": 2,
+      "product_id_in_graph": "P006",
+      "gold_product": "P006"
+    },
+    {
+      "task_id": "t_017",
+      "order_id": "O20261201017",
+      "exists_in_graph": true,
+      "signed_date": "2026-10-29",
+      "signed_days_at_ref": 30,
+      "days_from_query": 30,
+      "product_id_in_graph": "P007",
+      "gold_product": null
+    },
+    {
+      "task_id": "t_018",
+      "order_id": "O20261128018",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-22",
+      "signed_days_at_ref": 6,
+      "days_from_query": 6,
+      "product_id_in_graph": "P008",
+      "gold_product": null
+    },
+    {
+      "task_id": "t_019",
+      "order_id": "O20261130019",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-27",
+      "signed_days_at_ref": 1,
+      "days_from_query": 1,
+      "product_id_in_graph": "P010",
+      "gold_product": null
+    },
+    {
+      "task_id": "t_020",
+      "order_id": "O20261129020",
+      "exists_in_graph": true,
+      "signed_date": "2026-11-26",
+      "signed_days_at_ref": 2,
+      "days_from_query": 2,
+      "product_id_in_graph": "P009",
+      "gold_product": null
+    }
+  ]
+}

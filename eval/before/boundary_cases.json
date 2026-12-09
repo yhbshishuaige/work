@@ -1,0 +1,310 @@
+[
+  {
+    "case": "B01",
+    "product_id": "P001",
+    "damage_type": "裂痕",
+    "signed_days": 6,
+    "expected_hops": 4,
+    "actual_hops": 4,
+    "expected_evidence": true,
+    "actual_evidence": {
+      "standard_id": "S_R1_crack",
+      "damage_type": "裂痕",
+      "is_non_human": true,
+      "threshold": "长度≥5mm 或影响显示"
+    },
+    "path_nodes": [
+      "Product:P001",
+      "Category:C_MOBILE",
+      "Rule:R1",
+      "Window:W_R1",
+      "Standard:S_R1_crack"
+    ],
+    "error": null,
+    "window": {
+      "window_id": "W_R1",
+      "days": 7,
+      "start_from": "签收",
+      "outside_window_decision": "不可退换"
+    },
+    "note": "R1 窗口内（7-1 天）→ 4 跳取标准",
+    "pass": true
+  },
+  {
+    "case": "B02",
+    "product_id": "P001",
+    "damage_type": "裂痕",
+    "signed_days": 7,
+    "expected_hops": 4,
+    "actual_hops": 4,
+    "expected_evidence": true,
+    "actual_evidence": {
+      "standard_id": "S_R1_crack",
+      "damage_type": "裂痕",
+      "is_non_human": true,
+      "threshold": "长度≥5mm 或影响显示"
+    },
+    "path_nodes": [
+      "Product:P001",
+      "Category:C_MOBILE",
+      "Rule:R1",
+      "Window:W_R1",
+      "Standard:S_R1_crack"
+    ],
+    "error": null,
+    "window": {
+      "window_id": "W_R1",
+      "days": 7,
+      "start_from": "签收",
+      "outside_window_decision": "不可退换"
+    },
+    "note": "R1 第 7 天=边界当天，含边界 → 4 跳（对应 t_003/t_006 题面）",
+    "pass": true
+  },
+  {
+    "case": "B03",
+    "product_id": "P001",
+    "damage_type": "裂痕",
+    "signed_days": 8,
+    "expected_hops": 3,
+    "actual_hops": 3,
+    "expected_evidence": false,
+    "actual_evidence": null,
+    "path_nodes": [
+      "Product:P001",
+      "Category:C_MOBILE",
+      "Rule:R1",
+      "Window:W_R1"
+    ],
+    "error": null,
+    "window": {
+      "window_id": "W_R1",
+      "days": 7,
+      "start_from": "签收",
+      "outside_window_decision": "不可退换"
+    },
+    "note": "R1 第 8 天=窗口外第 1 天 → 3 跳，结论取 outside_window_decision",
+    "pass": true
+  },
+  {
+    "case": "B04",
+    "product_id": "P002",
+    "damage_type": "裂痕",
+    "signed_days": 9,
+    "expected_hops": 3,
+    "actual_hops": 3,
+    "expected_evidence": false,
+    "actual_evidence": null,
+    "path_nodes": [
+      "Product:P002",
+      "Category:C_MOBILE",
+      "Rule:R1",
+      "Window:W_R1"
+    ],
+    "error": null,
+    "window": {
+      "window_id": "W_R1",
+      "days": 7,
+      "start_from": "签收",
+      "outside_window_decision": "不可退换"
+    },
+    "note": "R1 第 9 天窗口外（对应 t_004 题面）",
+    "pass": true
+  },
+  {
+    "case": "B05",
+    "product_id": "P003",
+    "damage_type": "包装破损",
+    "signed_days": 14,
+    "expected_hops": 3,
+    "actual_hops": 3,
+    "expected_evidence": false,
+    "actual_evidence": null,
+    "path_nodes": [
+      "Product:P003",
+      "Category:C_APPLIANCE",
+      "Rule:R2",
+      "Window:W_R2"
+    ],
+    "error": null,
+    "window": {
+      "window_id": "W_R2",
+      "days": 15,
+      "start_from": "签收",
+      "outside_window_decision": "不可退换"
+    },
+    "note": "R2 第 14 天窗口内，但家电无包装破损标准 → 3 跳+证据 null（标准未覆盖，非窗口外）",
+    "pass": true
+  },
+  {
+    "case": "B06",
+    "product_id": "P003",
+    "damage_type": "缺件",
+    "signed_days": 15,
+    "expected_hops": 3,
+    "actual_hops": 3,
+    "expected_evidence": false,
+    "actual_evidence": null,
+    "path_nodes": [
+      "Product:P003",
+      "Category:C_APPLIANCE",
+      "Rule:R2",
+      "Window:W_R2"
+    ],
+    "error": null,
+    "window": {
+      "window_id": "W_R2",
+      "days": 15,
+      "start_from": "签收",
+      "outside_window_decision": "不可退换"
+    },
+    "note": "R2 第 15 天=边界当天，窗口内；家电缺件无标准 → 3 跳（对应 t_010 题面）",
+    "pass": true
+  },
+  {
+    "case": "B07",
+    "product_id": "P003",
+    "damage_type": "缺件",
+    "signed_days": 16,
+    "expected_hops": 3,
+    "actual_hops": 3,
+    "expected_evidence": false,
+    "actual_evidence": null,
+    "path_nodes": [
+      "Product:P003",
+      "Category:C_APPLIANCE",
+      "Rule:R2",
+      "Window:W_R2"
+    ],
+    "error": null,
+    "window": {
+      "window_id": "W_R2",
+      "days": 15,
+      "start_from": "签收",
+      "outside_window_decision": "不可退换"
+    },
+    "note": "R2 第 16 天=窗口外第 1 天 → 3 跳，结论取 outside_window_decision",
+    "pass": true
+  },
+  {
+    "case": "B08",
+    "product_id": "P004",
+    "damage_type": "无明显破损",
+    "signed_days": 15,
+    "expected_hops": 4,
+    "actual_hops": 4,
+    "expected_evidence": true,
+    "actual_evidence": {
+      "standard_id": "S_R2_none",
+      "damage_type": "无明显破损",
+      "is_non_human": false,
+      "threshold": "无可见破损转人工复核"
+    },
+    "path_nodes": [
+      "Product:P004",
+      "Category:C_APPLIANCE",
+      "Rule:R2",
+      "Window:W_R2",
+      "Standard:S_R2_none"
+    ],
+    "error": null,
+    "window": {
+      "window_id": "W_R2",
+      "days": 15,
+      "start_from": "签收",
+      "outside_window_decision": "不可退换"
+    },
+    "note": "R2 第 15 天边界当天 + 家电唯一标准（无明显破损）→ 4 跳",
+    "pass": true
+  },
+  {
+    "case": "B09",
+    "product_id": "P005",
+    "damage_type": "裂痕",
+    "signed_days": 7,
+    "expected_hops": 3,
+    "actual_hops": 3,
+    "expected_evidence": false,
+    "actual_evidence": null,
+    "path_nodes": [
+      "Product:P005",
+      "Category:C_APPAREL",
+      "Rule:R3",
+      "Window:W_R3"
+    ],
+    "error": null,
+    "window": {
+      "window_id": "W_R3",
+      "days": 7,
+      "start_from": "签收",
+      "outside_window_decision": "不可退换"
+    },
+    "note": "R3 第 7 天边界当天，窗口内；服饰裂痕无标准 → 3 跳+证据 null",
+    "pass": true
+  },
+  {
+    "case": "B10",
+    "product_id": "P005",
+    "damage_type": "裂痕",
+    "signed_days": 8,
+    "expected_hops": 3,
+    "actual_hops": 3,
+    "expected_evidence": false,
+    "actual_evidence": null,
+    "path_nodes": [
+      "Product:P005",
+      "Category:C_APPAREL",
+      "Rule:R3",
+      "Window:W_R3"
+    ],
+    "error": null,
+    "window": {
+      "window_id": "W_R3",
+      "days": 7,
+      "start_from": "签收",
+      "outside_window_decision": "不可退换"
+    },
+    "note": "R3 第 8 天窗口外 → 3 跳（对应 t_015 题面），结论取 outside_window_decision",
+    "pass": true
+  },
+  {
+    "case": "B11",
+    "product_id": "P006",
+    "damage_type": "无明显破损",
+    "signed_days": 2,
+    "expected_hops": 3,
+    "actual_hops": 3,
+    "expected_evidence": false,
+    "actual_evidence": null,
+    "path_nodes": [
+      "Product:P006",
+      "Category:C_APPAREL",
+      "Rule:R3",
+      "Window:W_R3"
+    ],
+    "error": null,
+    "window": {
+      "window_id": "W_R3",
+      "days": 7,
+      "start_from": "签收",
+      "outside_window_decision": "不可退换"
+    },
+    "note": "R3 窗口内但服饰无'无明显破损'标准 → 3 跳（对应 t_016 题面）",
+    "pass": true
+  },
+  {
+    "case": "B12",
+    "product_id": "P007",
+    "damage_type": "裂痕",
+    "signed_days": 30,
+    "expected_hops": 0,
+    "actual_hops": 0,
+    "expected_evidence": false,
+    "actual_evidence": null,
+    "path_nodes": [],
+    "error": "E02",
+    "window": null,
+    "note": "C_DIGITAL 无规则 → 空路径+E02（对应 t_017 场景，不崩不 500）",
+    "pass": true
+  }
+]
