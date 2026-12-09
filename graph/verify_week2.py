@@ -2,7 +2,7 @@
 """A2-3 图谱完整性机器校验：把报告里的数字逐项变成 PASS/FAIL。
 
 校验项：
-1) 6 类节点逐项计数 = 种子行数（Product 10 / Category 5 / Rule 3 / Window 3 / Standard 7 / Order 10）；
+1) 6 类节点逐项计数 = 种子行数（Product 10 / Category 5 / Rule 3 / Window 3 / Standard 7 / Order 20）；
 2) 节点合计 = 28 + N，关系合计 = 23 + N（N=订单数；结构节点含 7 条标准）；
 3) 孤立节点 = 0；
 4) 3 条规则的窗口与标准覆盖率 = 3/3；
@@ -25,7 +25,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_ENV = ROOT.parent / ".env"
-EXPECTED_NODES = {"Product": 10, "Category": 5, "Rule": 3, "Window": 3, "Standard": 7, "Order": 10}
+EXPECTED_NODES = {"Product": 10, "Category": 5, "Rule": 3, "Window": 3, "Standard": 7, "Order": 20}
 EXPECTED_CONSTRAINTS = {"product_id_unique", "category_id_unique", "rule_id_unique"}
 EXPECTED_INDEXES = {"product_name_idx", "standard_damage_type_idx"}
 

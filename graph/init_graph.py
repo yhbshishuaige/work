@@ -7,7 +7,7 @@
 第 2 周变化：
   1) 默认连接容器服务名 bolt://neo4j:7687，可用 .env / 环境变量覆盖；
   2) --wait 秒数：compose 启动时轮询探活，Neo4j 未 healthy 不退出；
-  3) orders.csv 扩到 10 笔，含时区 pay_time，外键与窗口覆盖在报告里逐项列出；
+  3) orders.csv w3 对齐标注扩到 20 笔，含时区 pay_time，外键与窗口覆盖在报告里逐项列出；
   4) 口令只从 .env / 环境变量读，日志与报告均不打印口令。
 
 幂等：schema 全部 IF NOT EXISTS，数据全部 MERGE，重复执行不报错、不产生重复节点。
@@ -526,7 +526,7 @@ def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
 
 - 计数口径：28 个结构节点（10 Product + 5 Category + 3 Rule + 3 Window + 7 Standard）+ 订单数 N；关系 23 条 + 订单数 N。
 - 本次 N = {metrics['orders_total']}，预期 {expected_nodes} 节点 / {expected_rels} 关系，实测 {metrics['nodes_total']} / {metrics['rels_total']}，**{'一致' if expected_nodes == metrics['nodes_total'] and expected_rels == metrics['rels_total'] else '不一致'}**。
-- 与第 1 周“33 节点 / 28 关系”的差异：第 1 周 orders.csv 为 3 笔（30+3=33，标准 9 条）；本周按 D2-1 标注对齐后标准为 7 条、订单 10 笔（28+10=38）。**不是数据丢失**，是订单与标准口径变化，详见 `docs/selfcheck_yanghaobo.md`。
+- 与第 1 周“33 节点 / 28 关系”的差异：第 1 周 orders.csv 为 3 笔（30+3=33，标准 9 条）；本周按 D2-1 标注对齐后标准为 7 条、订单 20 笔（w3 以标注为准，28+20=48）。**不是数据丢失**，是订单与标准口径变化，详见 `docs/selfcheck_yanghaobo.md`。
 - 唯一约束：{len(metrics['constraints'])}/3（{', '.join(metrics['constraints']) or '缺失'}）
 - 检索索引：{len(metrics['indexes'])}/2（{', '.join(metrics['indexes']) or '缺失'}）
 
@@ -536,7 +536,7 @@ def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
 | --- | --- | --- |
 | 孤立节点数 | {metrics['orphans']} | {'PASS（必须为 0）' if metrics['orphans'] == 0 else 'FAIL'} |
 | 3 条规则覆盖率 | {coverage} | {'PASS' if not rule_gap else 'FAIL：缺窗口 ' + str(metrics['rules_without_window']) + '，缺标准 ' + str(metrics['rules_without_standard'])} |
-| 订单数 | {metrics['orders_total']} | {'PASS（A2-2 要求 10 笔）' if metrics['orders_total'] == 10 else 'FAIL'} |
+| 订单数 | {metrics['orders_total']} | {'PASS（w3 以标注为准：20 笔）' if metrics['orders_total'] == 20 else 'FAIL'} |
 | 订单 → 商品外键 | {metrics['orders_without_product']} 笔悬空 | {'PASS（0 悬空）' if metrics['orders_without_product'] == 0 else 'FAIL'} |
 | 订单 pay_time 含时区 | {metrics['orders_missing_pay_time']} 笔缺失 | {'PASS（0 缺失）' if metrics['orders_missing_pay_time'] == 0 else 'FAIL'} |
 | 悬空关系 | 由 MERGE 前 MATCH 保证，缺失即报错退出 | PASS |

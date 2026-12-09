@@ -3,7 +3,7 @@
 
 对应验收要点：
 ① 三条 Cypher 现场跑通，四字段名逐字一致；P999 返回空结果 + E02，不崩、不 500；
-② init_graph --reset 连跑两次幂等，孤立节点 0，orders 10 笔且外键合法；
+② init_graph --reset 连跑两次幂等，孤立节点 0，orders 20 笔且外键合法；
 ③ 向量基线任给 query 返回 top-5，每条带 rule_id，与 tasks.json 同批可跑。
 
 用法（先确保 Neo4j 已启动）：
@@ -189,20 +189,20 @@ def run_init(data_dir: Path | None = None, report: Path | None = None, log_dir: 
 
 
 def check_idempotent() -> None:
-    add_block("② init_graph --reset 连跑两次幂等 + 10 笔订单外键")
+    add_block("② init_graph --reset 连跑两次幂等 + 20 笔订单外键")
     first_code, first, first_out = run_init()
     second_code, second, second_out = run_init()
     same = first == second
     ok = (
         first_code == 0 and second_code == 0
-        and first["node_total"] == 38 and first["rel_total"] == 33
-        and first["orphans"] == 0 and first["orders"] == 10
+        and first["node_total"] == 48 and first["rel_total"] == 43
+        and first["orphans"] == 0 and first["orders"] == 20
         and first["bad_fk"] == 0 and first["bad_pay_time"] == 0
         and same
     )
-    mark("第 1 次 --reset：38 节点 / 33 关系 / 孤立 0 / 订单 10 / 外键 0 悬空", 
-         first_code == 0 and first["node_total"] == 38 and first["rel_total"] == 33
-         and first["orphans"] == 0 and first["orders"] == 10 and first["bad_fk"] == 0,
+    mark("第 1 次 --reset：48 节点 / 43 关系 / 孤立 0 / 订单 20 / 外键 0 悬空", 
+         first_code == 0 and first["node_total"] == 48 and first["rel_total"] == 43
+         and first["orphans"] == 0 and first["orders"] == 20 and first["bad_fk"] == 0,
          f"exit={first_code} nodes={first['node_total']} rels={first['rel_total']} "
          f"orphans={first['orphans']} orders={first['orders']} bad_fk={first['bad_fk']}")
     mark("第 2 次 --reset：计数与第 1 次完全一致（幂等）", same,
@@ -214,10 +214,10 @@ def check_idempotent() -> None:
     proc = run([PY, "graph/verify_week2.py", "--json", "docs/verify_week2.json"])
     verify_ok = proc.returncode == 0 and "16 项通过，0 项失败" in proc.stdout
     mark("verify_week2.py 逐项校验 16/16 PASS", verify_ok,
-         "38/33、孤立 0、规则 3/3、订单外键 0、约束 3、索引 2、两次读一致")
+         "48/43、孤立 0、规则 3/3、订单外键 0、约束 3、索引 2、两次读一致")
     log("\n".join(line for line in proc.stdout.splitlines()[-4:]))
     log("\n口径提示：清单写的“33 节点 / 28 关系”是第 1 周口径（9 条标准 + 3 笔订单）；"
-        "本周按 D2-1 标注对齐后标准为 7 条、订单 10 笔，所以是 38 / 33（28+N / 23+N）。")
+        "本周按 D2-1 标注对齐后标准为 7 条、订单 20 笔（w3 按标注对齐），所以是 48 / 43（28+N / 23+N）。")
 
 
 
