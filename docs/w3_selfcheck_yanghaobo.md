@@ -1,6 +1,6 @@
 # w3 自查表（A：图谱与数据工程）　2026-12-08
 
-> 工作目录：`work/work3/pi`（本目录为 w3 唯一改动区；work1_pi / work2/pi 未动，未提交远程）。
+> 工作目录：`work/work3/pi`；w3 内容已于 2026-12-09 合并提交至 work1_pi 并推送 main（dff3135…37c7927 + 交付件提交 77f38ed）；work2/pi 快照未动。
 > 实验环境：本机 Neo4j 容器 `neo4j-zmt`（bolt://localhost:7687，Browser http://localhost:7474），已重建为 w3 口径 48/43；
 > 队友各自在本机起容器复跑，仓库 seed 是唯一真源。
 
