@@ -26,19 +26,19 @@
       "detail": "实际 7"
     },
     {
-      "name": "节点 Order = 10",
+      "name": "节点 Order = 20",
       "ok": true,
-      "detail": "实际 10"
+      "detail": "实际 20"
     },
     {
-      "name": "节点合计 = 28 + 10 = 38",
+      "name": "节点合计 = 28 + 20 = 48",
       "ok": true,
-      "detail": "实际 38"
+      "detail": "实际 48"
     },
     {
-      "name": "关系合计 = 23 + 10 = 33",
+      "name": "关系合计 = 23 + 20 = 43",
       "ok": true,
-      "detail": "实际 33"
+      "detail": "实际 43"
     },
     {
       "name": "孤立节点 = 0",
@@ -88,17 +88,17 @@
       "Rule": 3,
       "Window": 3,
       "Standard": 7,
-      "Order": 10
+      "Order": 20
     },
     "rel_counts": {
       "BelongsTo": 10,
       "AppliesTo": 3,
       "HasWindow": 3,
       "HasStandard": 7,
-      "RefersTo": 10
+      "RefersTo": 20
     },
-    "nodes_total": 38,
-    "rels_total": 33,
+    "nodes_total": 48,
+    "rels_total": 43,
     "orphans": 0,
     "rules_without_window": [],
     "rules_without_standard": [],
