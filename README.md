@@ -1,10 +1,9 @@
 # 多模态电商售后 GraphRAG 智能体 · 图谱与数据工程（角色 A）
 
-> **w3 口径（本目录 work3/pi，以标注为准，组长已确认方向）**：orders.csv 对齐 tasks.json 的 20 个订单号（t_006 签收 7 天），规模 **48 节点 / 43 关系**（28+20 / 23+20）。w2 的 38/33（10 笔订单）为历史口径，原表备份于 graph/seed/orders_w2_backup.csv。本机容器 neo4j-zmt（7687）已重建为本口径；队友各自在本机起容器复跑，仓库 seed 是唯一真源。详见 docs/w3/fix_comparison.md。
+> **w3 口径（以标注为准，组长已确认）**：orders.csv 对齐 tasks.json 的 20 个订单号（t_006 签收 7 天），规模 **48 节点 / 43 关系**（28+20 / 23+20）。w2 的 38/33（10 笔订单）为历史口径，原表备份于 `graph/seed/orders_w2_backup.csv`。队友 `git pull` 后各自 `init_graph.py --reset` 即同口径；修复前后对比见 `docs/w3/fix_comparison.md`。
 
-
-> 仓库状态：**第 1 周（w1）+ 第 2 周（w2）A 侧交付已完成并合并**；B/C/E/D 的代码按周并入对应目录。
-> 维护人：A（图谱与数据工程）　|　接口基准：《接口契约 v1.1》　|　最近更新：2026-12-06
+> 仓库状态：**w1 + w2 + w3 A 侧交付已完成并推送 main**（w3 于 2026-12-09 合并，提交 dff3135…3aeabde）；B/C/E/D 的代码按周并入对应目录。
+> 维护人：A（图谱与数据工程）　|　接口基准：《接口契约 v1.1》（v1.2 超窗措辞待 D 会签）　|　最近更新：2026-12-13
 > 交接提示：新接手的人从第 1、4、9 节开始读，遇到环境问题直接翻 `Q&A.md`；要跟其他成员对齐的口径在 `confirm_list.md`。
 
 > **角色代号说明**（对应《分工说明总览表_调整版》）：**A** 图谱与数据工程 ｜ **B** 多模态感知 ｜ **C** 编排与工具层 ｜ **D** 评测与归因 ｜ **E** 部署与可观测性 ｜ **F** 集成与交付（D、F 为同一人）；**组长** 为分工表外的统筹角色。全文以代号指代成员。
@@ -39,29 +38,37 @@
 │   ├── retrieval.py          w2 检索节点：四字段 + rule_evidence，E02 降级
 │   ├── docker-entrypoint.sh  容器 entrypoint（等库→建 schema→灌数→校验→报告）
 │   ├── requirements.txt
-│   ├── seed/                 categories / products / rules / windows / standards / orders + check_seed.py
+│   ├── seed/                 6 张表 + check_seed.py；orders.csv 为 w3 标注对齐 20 笔（orders_w2_backup.csv 为 w2 原表）
 │   ├── queries/              q_rule_1..3 + q_window + q_evidence + query_notes.md
 │   ├── baseline/             w2 纯向量基线（建索引/查询/批量跑/索引文件）
 │   └── logs/                 运行日志（.gitignore 排除）
-├── eval/                     w2：路径核验与验收演示（A 侧产出，D 侧的任务副本只读）
+├── eval/                     路径核验、验收演示与 w3 证据（A 侧产出，D 侧任务副本只读）
 │   ├── input/tasks.json      组长标注的只读副本（sha256 记录在 path_check.json）
 │   ├── path_check.py|md|csv|json   20 条 gold_path 逐条核验
-│   ├── a2_acceptance_demo.py  w2 验收一键演示（10 项）
-│   └── vector_baseline_*.jsonl|json 基线批量结果
+│   ├── a2_acceptance_demo.py  验收一键演示（10 项，w3 起 48/43 口径）
+│   ├── vector_baseline_*.jsonl|json 基线批量结果（w2 留档）
+│   ├── before/ after/        w3 修复前后同批实测证据（脚本生成，含控制台日志）
+│   └── w3/                   w3 五个证据脚本：order_precheck / cypher_evidence / boundary_cases / build_orders_snapshot / error_stats
 ├── deploy/                   w2：容器初始化对接（给 E 合并用）
 │   ├── docker-compose.a2.yml neo4j + init-data 最小示例
 │   ├── init_data.py          容器内入口（转交 init_graph.py，退出码一致）
 │   └── logs/                 容器内建图日志
-└── docs/
-    ├── graph_report.md       建图报告（脚本生成，含截图索引与订单窗口覆盖）
-    ├── screenshots/          w1（20261128）与 w2（20261206）验收截图，见该目录 README
-    ├── week1_selfcheck_yanghaobo.md  w1 自查表
-    ├── selfcheck_yanghaobo.md        w2 自查表
-    ├── a_response_to_c.md    给 C 的字段/证据/窗口外口径问答
-    ├── a2_acceptance_demo.md 给组长的 10 分钟演示手册
-    ├── container_init.md     w2 容器初始化说明（给 E）
-    ├── container_report.md   w2 容器内建图报告（历史证据）
-    └── vector_baseline.md    纯向量基线的切片、字段、命中率、第 3 周调用
+├── docs/
+│   ├── graph_report.md       建图报告（脚本生成，当前 48/43 口径）
+│   ├── screenshots/          w1/w2/w3 验收截图（w3 四张 20261208，48/43 口径）
+│   ├── week1_selfcheck_yanghaobo.md / selfcheck_yanghaobo.md   w1 / w2 自查表
+│   ├── w3_selfcheck_yanghaobo.md     w3 自查表（含一键复跑清单）
+│   ├── w3_confirm_list.md    w3 待确认清单（W3-01~09，带回复列）
+│   ├── w3_response_to_d.md   对 D 待办 #9/#10/#11 的客观说明与解决方案
+│   ├── w3/                   三态归因统计表（md|csv，表头含 task_id）+ 修复前后对比报告
+│   ├── a_response_to_c.md    给 C 的字段/证据/窗口外口径问答
+│   ├── a2_acceptance_demo.md 给组长的 10 分钟演示手册
+│   ├── container_init.md / container_report.md   w2 容器初始化说明与报告（历史证据）
+│   └── vector_baseline.md    纯向量基线的切片、字段、命中率与对照调用
+├── tools/style_kit.py        周交付 xlsx 统一样式工具（XLSX_STYLE_GUIDE 第 12 节）
+├── W3_README.md              w3 产物导航（四项要求 → 文件对照）
+├── w3杨昊博图谱与数据工程1.2.xlsx   w3 交付件（十页定稿样式）
+└── 第三周报告_w3杨昊博.docx        第三周要求 A 段证据版（截图/统计表/对比表嵌入）
 ```
 
 第 2 周起 B 的 `vision/`、C 的 `orchestrator/`、E 的 `api/`、D 的 `eval/` 会并入同级目录。
@@ -93,7 +100,7 @@
 - `Rule.decision` / `Rule.outside_window_decision` ∈ `可退换` / `不可退换` / `需人工`
 - `Standard.damage_type` ∈ `裂痕` / `污渍` / `缺件` / `包装破损` / `无明显破损`
 
-**当前数据规模**：5 品类 / 10 商品 / 3 套规则 / 3 个窗口 / 7 条标准 / 10 笔演示订单 → **38 节点 / 33 关系**（结构 28 + 订单 N；关系 23 + N）。
+**当前数据规模**：5 品类 / 10 商品 / 3 套规则 / 3 个窗口 / 7 条标准 / **20 笔标注对齐订单** → **48 节点 / 43 关系**（结构 28 + 订单 N；关系 23 + N）。订单号与 tasks.json 逐条一致，`signed_date` 按题面天数相对参考日 2026-11-28 倒推（t_006=第 7 天边界）。
 
 | 品类 | 商品 | 规则 | 标准 |
 | --- | --- | --- | --- |
@@ -121,7 +128,7 @@ python -m pip install -r requirements.txt
 python graph/seed/check_seed.py        # 10 项 PASS，退出码 0
 
 # 4) 建图
-python graph/init_graph.py --reset     # 38 节点 / 33 关系，孤立节点 0，规则覆盖 3/3
+python graph/init_graph.py --reset     # 48 节点 / 43 关系，孤立节点 0，规则覆盖 3/3
 
 # 5) 机器校验 + 检索自测
 python graph/verify_week2.py           # 16/16 PASS
@@ -143,6 +150,8 @@ CALL db.schema.visualization()         # 应画出 6 节点 5 关系
 python graph/retrieval.py --product-id P001 --damage-types 裂痕 --signed-days 3
 # → hops=4，rule_evidence.standard_id=S_R1_crack
 python eval/path_check.py               # 20 条 gold_path 核验：20/20 通过
+python eval/w3/order_precheck.py --out /tmp/chk.json   # w3 订单预检：order_ready 20/20
+python eval/w3/boundary_cases.py --out /tmp/b.md       # w3 窗口边界：12/12 PASS
 ```
 
 ## 5. 常用命令
@@ -163,6 +172,11 @@ python eval/path_check.py               # 20 条 gold_path 核验：20/20 通过
 | 基线批量跑 20 条 | `python graph/baseline/run_tasks.py` |
 | 基线单条查询 | `python graph/baseline/query.py --query "手机屏幕裂了能退吗" --top-k 5` |
 | 验收一键演示 | `python eval/a2_acceptance_demo.py` |
+| w3 订单预检 | `python eval/w3/order_precheck.py --out eval/after/order_precheck.json` |
+| w3 Cypher 证据 | `python eval/w3/cypher_evidence.py --out-dir eval/after` |
+| w3 边界实测 | `python eval/w3/boundary_cases.py --out eval/after/boundary_cases.md` |
+| w3 订单快照生成 | `python eval/w3/build_orders_snapshot.py [--dry-run]` |
+| w3 统计与对比 | `python eval/w3/error_stats.py` → `docs/w3/` 三个文件 |
 
 退出码统一：`0` 成功 / `1` 数据错误（csv 缺列、外键悬空、枚举写错、规则缺窗口或标准）/ `2` 连接失败（口令错、容器没起、驱动没装）。所有脚本支持 `--help`。
 
@@ -231,7 +245,19 @@ graph_retrieve(state)    # 契约 §4.3：state 入参出参，只写自己字�
 | A2-6 | 标注路径核验 | `eval/path_check.py|md|csv|json` | **20/20 通过**（按 D2-1 对齐 seed 后） |
 | X2-1 | 环境与自检 | `requirements.txt`、`docs/selfcheck_yanghaobo.md` | 依赖锁定 `neo4j==5.28.8`、`python-dotenv==1.2.4` |
 
-### 7.3 跨成员一致性 4 项
+### 7.3 第 3 周（第三周要求 A 侧四项 + 修复）
+
+| 编号 | 交付物 | 位置 | 实测 |
+| --- | --- | --- | --- |
+| W3-① | 失败样本 Cypher 执行结果（匹配/不匹配） | `eval/before|after/cypher_evidence.md|json` | 逐边 MATCH 56/56；订单层 1/20→20/20；历史断点重放 + 对照组 |
+| W3-② | 无图谱分支运行输出 | `eval/before|after/vector_baseline_*` | hit@1 9/16、hit@5 12/16、MRR 0.6187（修复前后一致） |
+| W3-③ | 图谱错误统计表 | `docs/w3/graph_error_stats.md|csv` | 三态：匹配 20 / 路径错误 0 / 多跳断裂 0；表头含 task_id |
+| W3-④ | 边界 case 与修复后复测 | `eval/*/boundary_cases.*`、`docs/w3/fix_comparison.md` | 边界 12/12；order_ready 1/20→20/20、天数冲突 1→0 |
+| W3-修 | 订单快照以标注为准（10→20 笔） | `graph/seed/orders.csv`、`eval/w3/build_orders_snapshot.py` | check_seed 10/10；48/43；全套回归无回归 |
+
+> w2 表中的 38/33 为当周历史口径；w3 起以 48/43 验收。C/E 重跑正式链路前须 `git pull` + `init_graph.py --reset`（W3-02）。
+
+### 7.4 跨成员一致性 4 项
 
 枚举 5 值（`standards.csv` 逐字）、state 四字段（`query_notes.md`）、跳数 3/4（契约 §3.1）、返回结构（固定四字段）——A 侧均已对齐，待 C/D 会签。
 
@@ -243,8 +269,10 @@ graph_retrieve(state)    # 契约 §4.3：state 入参出参，只写自己字�
 4. 窗口外结论统一为 `不可退换`（`Rule.outside_window_decision`），与 D2-1 的 t_004 / t_015 标注一致；C 取字段值，不硬编码。
 5. `C_DIGITAL`、`C_FRESH` 无规则，P007–P010 是 E02 样本；20 条标注里 E02 共 4 条。
 6. 仓库里的 `.env` 带本机演示口令（团队约定入库）；不是生产凭据，公开仓库能直接看到，验收若按"仓库无密钥"字面检查会命中，答复口径见 `Q&A.md`。
-7. 截图是"当周汇报"用的证据：`docs/screenshots/` 里 20261128 属 w1（33/28 口径）、20261206 属 w2（40/35 口径）；D2-1 对齐后当前口径是 38/33，最终统一截图在项目收尾时重拍。
+7. 截图是"当周汇报"用的证据：20261128 属 w1（33/28）、20261206 属 w2（40/35）、w3 四张 20261208 为当前 48/43 口径；历史截图保留不改。
 8. 基线使用 `char-ngram-tfidf` 而非嵌入模型：为了第 3 周"只切换检索层"的对照实验公平（无 GPU、无模型额度依赖）；指标偏低是数据规模小 + R2 只有 1 条标准所致，不是实现错误。
+9. 超窗裁决口径 C v1.4 与 E 1.1 实现相反（窗口外→需人工 vs 取 `outside_window_decision`），待 D 契约 v1.2 会签（W3-03）；A 侧字段与 3 跳实现已就位，t_004/t_015 在会签前正式评测存在判错风险。
+10. E02 样本（t_017~t_020）标注缺 `product_id`，订单快照按品类内商品保守映射（P007/P008/P010/P009，W3-04）；t_002/t_005 题面未写天数按窗口内缺省 3 天（W3-05）——均待 D 复核，不影响 E02 结论与 gold_hops。
 
 ## 9. 给接手的人
 
@@ -282,5 +310,7 @@ graph_retrieve(state)    # 契约 §4.3：state 入参出参，只写自己字�
 | 2026-11-29 | 1.0.1 | 按契约 v1.0 把 `path_nodes` 改为 `array<string>` | C/D 需按字符串解析 |
 | 2026-12-06 | 1.1 | w2：检索节点 + `rule_evidence`、订单 3→10、7 条标准、基线库、容器初始化、路径核验 | **新增可选字段与脚本，四字段不变**，C/D 不需改代码 |
 | 2026-12-06 | 1.1.1 | 按 D2-1 标注对齐 seed（`C_APPAREL`、P003/4 家电、P005/6 服饰、`S_*_pkg`、R2 仅 1 条标准）；新增 `outside_window_decision`；路径核验 11/20 → 20/20 | 结构节点 28；`decide` 取窗口外结论；标注口径需两人会签 |
+| 2026-12-09 | 1.2 | w3：订单快照以标注为准（10→20 笔，t_006=7 天）；期望值 38/33→48/43；对照实验 / 三态归因 / 边界 12 例 / 修复前后复测全套证据（eval/before|after、docs/w3）；w3 截图 4 张；交付 xlsx 与第三周报告 docx | **数据变更，四字段/跳数/枚举/ID 不变**，C/D/E 代码零改动；拉新 seed 后 `init_graph --reset` 即同口径 |
+| 2026-12-13 | 1.2（文档） | README 全面更新到 w3 口径；修正 W3_README 提交状态残留表述；新增 docs/w3_response_to_d.md（对 D 待办 #9/#10/#11 的说明） | 仅文档，无代码与数据变更 |
 
-版本号规则（团队约定）：`2.0` 下游要改代码 / `1.1` 加功能 / `1.0.1` 修 bug。
+版本号规则（团队约定）：`2.0` 下游要改代码 / `1.x` 加功能或数据变更（接口不变）/ `1.0.1` 修 bug。w3 的 1.2 属数据变更升次版本位。
