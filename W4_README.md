@@ -9,7 +9,7 @@
 | 要求 | 产物路径 | 实测 |
 | --- | --- | --- |
 | 扩充判定场景（商品规则） | `graph/seed/{categories,products,rules,windows,standards,orders}.csv` | 追加 4 品类 / 8 商品 / 4 规则 / 4 窗口 / 10 标准 / 8 订单 → 86/77；既有 P001–P010、R1–R3、20 订单、4 条 E02 不变 |
-| 图谱在现有库追加，结构保持一致 | `graph/init_graph.py`（增量不带 `--reset` 验证） | 从 w3 48/43 直接增量到 86/77，未删旧节点；`--reset` 连跑两次幂等；6 节点 5 关系、3 约束 2 索引未改 |
+| 图谱在现有库追加，结构保持一致 | `graph/init_graph.py`、`docs/w4/incremental_append.md`（增量不带 `--reset` 实测记录） | 从 w3 48/43 直接增量到 86/77，未删旧节点；`--reset` 连跑两次幂等；6 节点 5 关系、3 约束 2 索引未改 |
 | 保证查询语句正常跑 | `eval/w4/cluster_check.py`、`eval/w4/cluster_check.md|json` | **24/24 PASS**：5 条 Cypher 全量回归、7 条规则 × 17 标准 17 组 4 跳、7 簇边界 14/14、4 条 E02 保持 |
 | 最终图表布局有正常完整链路 7 簇 | `docs/screenshots/w4_graph_7clusters.png`、`docs/w4/graph_7clusters.json` | 4×2 面板：R1–R7 七簇完整链路（Product→Category→Rule→Window→Standard）+ E02 对照；数据来自真实 Neo4j |
 | 新增场景给 B 补图 / D 标注 | `eval/w4/w4_scenario_tasks_proposal.json`、`docs/w4/scenario_catalog.md` | 8 条（2 条/新增簇），字段对齐 tasks.json，含补图说明；**不改 D 的 `eval/input/tasks.json`** |

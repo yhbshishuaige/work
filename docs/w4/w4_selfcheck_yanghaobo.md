@@ -9,7 +9,7 @@
 | 要求 | 产物 | 实测 |
 | --- | --- | --- |
 | 扩充判定场景（商品规则） | `graph/seed/*.csv`（6 张表） | 追加 4 品类 / 8 商品 / 4 规则 / 4 窗口 / 10 标准 / 8 订单 → 9/18/7/7/17/28；check_seed 10/10 PASS |
-| 图谱在现有库追加，结构一致 | `graph/init_graph.py` | 从 w3 48/43 不带 `--reset` 增量追加到 86/77，旧节点未删；`--reset` 两次幂等 86/77；schema/约束/索引/关系方向未改 |
+| 图谱在现有库追加，结构一致 | `graph/init_graph.py`、`docs/w4/incremental_append.md` | 从 w3 48/43 不带 `--reset` 增量追加到 86/77，旧节点未删；`--reset` 两次幂等 86/77；schema/约束/索引/关系方向未改 |
 | 保证查询语句正常跑 | `eval/w4/cluster_check.py|md|json` | **24/24 PASS**：q_rule_1 14 有规则+4 E02、q_rule_2 17/17 标准覆盖、q_rule_3 全展开、q_window/q_evidence 7 规则 17 标准；7 簇边界 14/14 |
 | 最终图表 7 簇完整正常链路 | `docs/screenshots/w4_graph_7clusters.png`、`docs/w4/graph_7clusters.json` | 4×2 面板：R1–R7 七簇完整链路 + E02 对照；真实 Neo4j 查询渲染 |
 | 给 B/D 的新场景对齐 | `eval/w4/w4_scenario_tasks_proposal.json`、`docs/w4/scenario_catalog.md` | 8 条建议（2 条/新增簇）：5 条 4 跳/3 跳窗口内按规则、3 条超窗 3 跳；未改 D 正式标注 |
