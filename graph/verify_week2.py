@@ -2,10 +2,10 @@
 """A2-3 图谱完整性机器校验：把报告里的数字逐项变成 PASS/FAIL。
 
 校验项：
-1) 6 类节点逐项计数 = 种子行数（Product 10 / Category 5 / Rule 3 / Window 3 / Standard 7 / Order 20）；
-2) 节点合计 = 28 + N，关系合计 = 23 + N（N=订单数；结构节点含 7 条标准）；
+1) 6 类节点逐项计数 = 种子行数（w4 七簇：Product 18 / Category 9 / Rule 7 / Window 7 / Standard 17 / Order 28）；
+2) 节点合计 = 58 + N，关系合计 = 49 + N（N=订单数；结构节点 = 18+9+7+7+17）；
 3) 孤立节点 = 0；
-4) 3 条规则的窗口与标准覆盖率 = 3/3；
+4) 7 条规则的窗口与标准覆盖率 = 7/7；
 5) 订单 → 商品外键 0 悬空，pay_time 全部含时区；
 6) 3 个唯一约束 + 2 个检索索引齐备；
 7) 同一会话连查两次，计数完全一致（幂等读）。
@@ -25,7 +25,9 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_ENV = ROOT.parent / ".env"
-EXPECTED_NODES = {"Product": 10, "Category": 5, "Rule": 3, "Window": 3, "Standard": 7, "Order": 20}
+EXPECTED_NODES = {"Product": 18, "Category": 9, "Rule": 7, "Window": 7, "Standard": 17, "Order": 28}
+EXPECTED_STRUCT_NODES = 58  # 18 Product + 9 Category + 7 Rule + 7 Window + 17 Standard
+EXPECTED_STRUCT_RELS = 49   # 18 BelongsTo + 7 AppliesTo + 7 HasWindow + 17 HasStandard
 EXPECTED_CONSTRAINTS = {"product_id_unique", "category_id_unique", "rule_id_unique"}
 EXPECTED_INDEXES = {"product_name_idx", "standard_damage_type_idx"}
 
@@ -102,16 +104,16 @@ def evaluate(metrics: dict) -> list[tuple[str, bool, str]]:
         actual = metrics["node_counts"][label]
         checks.append((f"节点 {label} = {expected}", actual == expected, f"实际 {actual}"))
     orders = metrics["node_counts"]["Order"]
-    expected_nodes = 28 + orders
-    expected_rels = 23 + orders
-    checks.append((f"节点合计 = 28 + {orders} = {expected_nodes}",
+    expected_nodes = EXPECTED_STRUCT_NODES + orders
+    expected_rels = EXPECTED_STRUCT_RELS + orders
+    checks.append((f"节点合计 = 58 + {orders} = {expected_nodes}",
                    metrics["nodes_total"] == expected_nodes, f"实际 {metrics['nodes_total']}"))
-    checks.append((f"关系合计 = 23 + {orders} = {expected_rels}",
+    checks.append((f"关系合计 = 49 + {orders} = {expected_rels}",
                    metrics["rels_total"] == expected_rels, f"实际 {metrics['rels_total']}"))
     checks.append(("孤立节点 = 0", metrics["orphans"] == 0, f"实际 {metrics['orphans']}"))
-    checks.append(("3 条规则窗口覆盖 3/3", not metrics["rules_without_window"],
+    checks.append(("7 条规则窗口覆盖 7/7", not metrics["rules_without_window"],
                    f"缺窗口 {metrics['rules_without_window']}"))
-    checks.append(("3 条规则标准覆盖 3/3", not metrics["rules_without_standard"],
+    checks.append(("7 条规则标准覆盖 7/7", not metrics["rules_without_standard"],
                    f"缺标准 {metrics['rules_without_standard']}"))
     checks.append(("订单 → 商品外键 0 悬空", metrics["orders_without_product"] == 0,
                    f"悬空 {metrics['orders_without_product']}"))

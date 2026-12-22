@@ -1,4 +1,4 @@
-# Neo4j 图谱 Schema 说明（第 2 周 A 侧，沿用 A-1）
+# Neo4j 图谱 Schema 说明（w4 七簇口径，结构沿用 A-1 未变）
 
 对应脚本：`graph/schema.cypher`（约束与索引）、`graph/init_graph.py`（建图与灌数）。
 适用版本：Neo4j 5.26 Community（Docker 镜像 `neo4j:5.26-community`）。
@@ -25,7 +25,7 @@
 | Rule | category_id | string | 必填，作用品类外键，示例 `C_MOBILE` |
 | Rule | decision | string | 必填，规则结论，**只允许 3 值**：`可退换` / `不可退换` / `需人工` |
 | Rule | priority | int | 必填，同品类多规则时的优先级，数字越小越优先，示例 `1` |
-| Rule | outside_window_decision | string | 必填（第 2 周 D2-1 对齐新增），**窗口外结论**，只允许 3 值；当前 3 条规则均为 `不可退换`，由 `q_window.cypher` 返回、C 的 `decide` 直接取 |
+| Rule | outside_window_decision | string | 必填（第 2 周 D2-1 对齐新增，w4 已在 `docs/changelog.md` 补登），**窗口外结论**，只允许 3 值；当前 7 条规则均为 `不可退换`，由 `q_window.cypher` 返回、C 的 `decide` 直接取 |
 | Window | window_id | string | 必填，窗口主键，由 `init_graph.py` 按 `W_<rule_id>` 生成，示例 `W_R1`（csv 不含该列，与 A-2 字段清单一致） |
 | Window | days | int | 必填，窗口天数，示例 `7`；落库时 `toInteger` |
 | Window | start_from | string | 必填，起算方式，示例 `签收` |
@@ -59,10 +59,11 @@
 - 破损标准是 Rule 的第二个分支，第 4 跳的起点是 Rule 而非 Window。`path_nodes` 记录的是**访问顺序**，`path_rels` 里的关系类型本身都真实存在。
 - 该口径已由《接口契约 v1.1》§3.1 确认（"商品 → 品类 → 规则 → 窗口 → 破损标准 = 4 跳"），并附不变量：`节点数 = hops + 1`、`len(path_rels) = hops`。
 
-> 当前规模：**38 节点 / 33 关系**（结构 28 = 10 Product + 5 Category + 3 Rule + 3 Window + 7 Standard；关系 23 = 10+3+3+7，另加订单 N 笔与其 RefersTo）。
-> 三个历史口径：第 1 周 33/28（9 条标准 + 3 笔订单）；第 2 周中期 40/35（9 条标准 + 10 笔订单）；按 D2-1 标注对齐后 38/33（7 条标准 + 10 笔订单）。验收以 **38/33** 为准。
+> 当前规模（w4 七簇）：**86 节点 / 77 关系**（结构 58 = 18 Product + 9 Category + 7 Rule + 7 Window + 17 Standard；结构关系 49 = 18+7+7+17，另加订单 28 笔与其 RefersTo）。
+> 历史口径：w1 33/28（9 标准 + 3 订单）、w2 定稿 38/33（7 标准 + 10 订单）、w3 48/43（7 标准 + 20 订单）。验收以当前 **86/77** 为准。
+> w4 新增 4 簇：C_BEAUTY（R4，7 天，可退换）、C_HOME（R5，15 天，不可退换）、C_SPORTS（R6，15 天，可退换）、C_PET（R7，7 天，需人工）；对应商品 P011–P018，订单 O20261221021–O20261228028。
 >
-> **w3 口径（本目录 work3/pi，以标注为准，组长已确认方向）**：orders.csv 对齐 tasks.json 的 20 个订单号（t_006 签收 7 天），规模 **48 节点 / 43 关系**（28+20 / 23+20）。w2 的 38/33（10 笔订单）为历史口径，原表备份于 graph/seed/orders_w2_backup.csv。本机容器 neo4j-zmt（7687）已重建为本口径；队友各自在本机起容器复跑，仓库 seed 是唯一真源。详见 docs/w3/fix_comparison.md。
+> **w4 七簇口径（当前）**：在 w3 现有库追加 4 品类 / 8 商品 / 4 规则 / 4 窗口 / 10 标准 / 8 订单，结构（6 类节点 5 类关系）、属性、约束与索引**零改动**；当前 **86 节点 / 77 关系**（结构 58 + 订单 28）。7 条规则（R1–R7）各成一簇完整链路；C_DIGITAL / C_FRESH 仍无规则（4 条 E02 样本保留）。历史口径：w1 33/28、w2 38/33、w3 48/43。
 
 ## 3. 约束与索引
 
@@ -108,8 +109,8 @@ CALL db.schema.visualization()
 
 | 契约字段 | 契约类型 | A 侧实际值 | 备注 |
 | --- | --- | --- | --- |
-| `category_id` | string | `C_MOBILE` / `C_APPLIANCE` / `C_APPAREL` / `C_DIGITAL` / `C_FRESH` | 契约示例写 `C01` 只是格式示意，本图谱用可读前缀；如 D-3 标注要求纯数字编号需统一改种子 |
-| `product_id` | string | `P001`…`P010` | 与契约示例一致 |
+| `category_id` | string | `C_MOBILE` / `C_APPLIANCE` / `C_APPAREL` / `C_DIGITAL` / `C_FRESH` / `C_BEAUTY` / `C_HOME` / `C_SPORTS` / `C_PET` | 契约示例写 `C01` 只是格式示意，本图谱用可读前缀；如 D-3 标注要求纯数字编号需统一改种子 |
+| `product_id` | string | `P001`…`P018`（w4 追加 P011–P018） | 与契约示例一致 |
 | `path_nodes` | array\<string\> | `["Product:P001","Category:C_MOBILE","Rule:R1","Window:W_R1"]` | 元素格式 `Type:id`；Standard 节点为 `S_<rule>_<slug>`，slug 可反解破损类型 |
 | `path_rels` | array\<string\> | `["BelongsTo","AppliesTo","HasWindow"]` | 关系类型名，长度 = `len(path_nodes) - 1` |
 | `hops` | int（只允许 3/4） | `3`（窗口外 / 标准未覆盖）/ `4`（窗口内命中标准） | 满足 `节点数 = hops + 1` |
@@ -127,5 +128,5 @@ CALL db.schema.visualization()
 | 4 | `Category.parent_category_id` 当前为空，是否需要强制写入 | 仅二级品类写入 | C（意图路由是否按层级匹配品类） |
 | 5 | ~~契约四字段没有 `is_non_human` / `threshold`~~ **v1.1 已关闭**：新增 `rule_evidence`（`standard_id / damage_type / is_non_human / threshold`），由 `graph/retrieval.py` 回填；不进路径、不影响 hops | 已按 v1.1 §8.1 实现，见 `graph/queries/q_evidence.cypher` | D 已定稿 |
 | 6 | `path_rels` 元素格式契约未规定 | 用关系类型名 `BelongsTo`，非 `Product-[:BelongsTo]->Category` 整串 | C（透传时是否需整串） |
-| 7 | 窗口外结论 | `Rule.outside_window_decision = 不可退换`（3 条规则），与 t_004 / t_015 标注一致 | 已定稿（D2-2），无待确认 |
+| 7 | 窗口外结论 | `Rule.outside_window_decision = 不可退换`（w4 共 7 条规则），与 t_004 / t_015 标注一致 | 已定稿（D2-2），无待确认 |
 | 8 | 标准条数 | 7 条，按规则条款裁剪（R2 仅 1 条） | D（标注不要假设每条规则 5 类全覆盖） |

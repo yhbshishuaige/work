@@ -1,0 +1,1016 @@
+{
+  "generated": "2026-12-22 14:45:41",
+  "scope": "w4_7clusters_verification",
+  "summary": {
+    "total": 24,
+    "passed": 24,
+    "failed": 0,
+    "all_pass": true
+  },
+  "checks": [
+    {
+      "name": "节点 Product = 18",
+      "ok": true,
+      "detail": "实际 18"
+    },
+    {
+      "name": "节点 Category = 9",
+      "ok": true,
+      "detail": "实际 9"
+    },
+    {
+      "name": "节点 Rule = 7",
+      "ok": true,
+      "detail": "实际 7"
+    },
+    {
+      "name": "节点 Window = 7",
+      "ok": true,
+      "detail": "实际 7"
+    },
+    {
+      "name": "节点 Standard = 17",
+      "ok": true,
+      "detail": "实际 17"
+    },
+    {
+      "name": "节点 Order = 28",
+      "ok": true,
+      "detail": "实际 28"
+    },
+    {
+      "name": "节点合计 = 86",
+      "ok": true,
+      "detail": "实际 86 {'Product': 18, 'Category': 9, 'Rule': 7, 'Window': 7, 'Standard': 17, 'Order': 28}"
+    },
+    {
+      "name": "关系合计 = 77",
+      "ok": true,
+      "detail": "实际 77 {'BelongsTo': 18, 'AppliesTo': 7, 'HasWindow': 7, 'HasStandard': 17, 'RefersTo': 28}"
+    },
+    {
+      "name": "孤立节点 = 0",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "规则为 R1–R7 共 7 条",
+      "ok": true,
+      "detail": "实际 ['R1', 'R2', 'R3', 'R4', 'R5', 'R6', 'R7']"
+    },
+    {
+      "name": "簇 R1 完整链路（商品→品类→规则→窗口→标准）",
+      "ok": true,
+      "detail": "品类=C_MOBILE 商品=['P001', 'P002'] 标准=4 窗口=7天 代表路径=['Product:P001', 'Category:C_MOBILE', 'Rule:R1', 'Window:W_R1', 'Standard:S_R1_pkg']"
+    },
+    {
+      "name": "簇 R2 完整链路（商品→品类→规则→窗口→标准）",
+      "ok": true,
+      "detail": "品类=C_APPLIANCE 商品=['P003', 'P004'] 标准=1 窗口=15天 代表路径=['Product:P003', 'Category:C_APPLIANCE', 'Rule:R2', 'Window:W_R2', 'Standard:S_R2_none']"
+    },
+    {
+      "name": "簇 R3 完整链路（商品→品类→规则→窗口→标准）",
+      "ok": true,
+      "detail": "品类=C_APPAREL 商品=['P005', 'P006'] 标准=2 窗口=7天 代表路径=['Product:P005', 'Category:C_APPAREL', 'Rule:R3', 'Window:W_R3', 'Standard:S_R3_stain']"
+    },
+    {
+      "name": "簇 R4 完整链路（商品→品类→规则→窗口→标准）",
+      "ok": true,
+      "detail": "品类=C_BEAUTY 商品=['P011', 'P012'] 标准=3 窗口=7天 代表路径=['Product:P011', 'Category:C_BEAUTY', 'Rule:R4', 'Window:W_R4', 'Standard:S_R4_pkg']"
+    },
+    {
+      "name": "簇 R5 完整链路（商品→品类→规则→窗口→标准）",
+      "ok": true,
+      "detail": "品类=C_HOME 商品=['P013', 'P014'] 标准=2 窗口=15天 代表路径=['Product:P013', 'Category:C_HOME', 'Rule:R5', 'Window:W_R5', 'Standard:S_R5_pkg']"
+    },
+    {
+      "name": "簇 R6 完整链路（商品→品类→规则→窗口→标准）",
+      "ok": true,
+      "detail": "品类=C_SPORTS 商品=['P015', 'P016'] 标准=3 窗口=15天 代表路径=['Product:P015', 'Category:C_SPORTS', 'Rule:R6', 'Window:W_R6', 'Standard:S_R6_pkg']"
+    },
+    {
+      "name": "簇 R7 完整链路（商品→品类→规则→窗口→标准）",
+      "ok": true,
+      "detail": "品类=C_PET 商品=['P017', 'P018'] 标准=2 窗口=7天 代表路径=['Product:P017', 'Category:C_PET', 'Rule:R7', 'Window:W_R7', 'Standard:S_R7_pkg']"
+    },
+    {
+      "name": "q_rule_1 回归：14 个有规则商品 3 跳 / 4 个 E02 商品 0 行",
+      "ok": true,
+      "detail": "有规则 14/14"
+    },
+    {
+      "name": "q_rule_2 回归：7 规则 × 17 标准 = 17 组 4 跳且标准一致；E02 商品仍空路径",
+      "ok": true,
+      "detail": "覆盖组合 17/17 + E02 4×5 全通过"
+    },
+    {
+      "name": "q_rule_3 回归：7 簇全标准展开行数与标准数一致且均为 4 跳",
+      "ok": true,
+      "detail": "17 条标准全部覆盖"
+    },
+    {
+      "name": "q_window 回归：7 条规则窗口天数与 outside_window_decision 来自图谱字段",
+      "ok": true,
+      "detail": "W_R1–W_R7 与种子一致"
+    },
+    {
+      "name": "q_evidence 回归：17 条标准四子字段与种子一致",
+      "ok": true,
+      "detail": "17/17 一致"
+    },
+    {
+      "name": "7 簇窗口边界 14/14：第 N 天 4 跳、第 N+1 天 3 跳（含边界）",
+      "ok": true,
+      "detail": "R1–R7 每条规则 2 例全部 PASS"
+    },
+    {
+      "name": "E02 保持：P007–P010 仍返回空路径 + error=E02",
+      "ok": true,
+      "detail": "4/4 保持 E02"
+    }
+  ],
+  "clusters": [
+    {
+      "rule_id": "R1",
+      "rule_name": "手机非人为破损退换",
+      "category_id": "C_MOBILE",
+      "category_name": "手机数码",
+      "decision": "可退换",
+      "outside_window_decision": "不可退换",
+      "window_days": 7,
+      "products": [
+        {
+          "product_id": "P001",
+          "name": "星海 X1 5G 手机"
+        },
+        {
+          "product_id": "P002",
+          "name": "星海 X1 Pro 手机"
+        }
+      ],
+      "standards": [
+        {
+          "standard_id": "S_R1_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且内部商品受损"
+        },
+        {
+          "standard_id": "S_R1_stain",
+          "damage_type": "污渍",
+          "is_non_human": false,
+          "threshold": "液体或外部污染视为人为"
+        },
+        {
+          "standard_id": "S_R1_missing",
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "随机配件或机身边角缺失"
+        },
+        {
+          "standard_id": "S_R1_crack",
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "长度≥5mm 或影响显示"
+        }
+      ],
+      "representative": {
+        "product_id": "P001",
+        "product_name": "星海 X1 5G 手机",
+        "damage_type": "包装破损",
+        "path_nodes": [
+          "Product:P001",
+          "Category:C_MOBILE",
+          "Rule:R1",
+          "Window:W_R1",
+          "Standard:S_R1_pkg"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_evidence": {
+          "standard_id": "S_R1_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且内部商品受损"
+        }
+      }
+    },
+    {
+      "rule_id": "R2",
+      "rule_name": "家电外观破损人工检测",
+      "category_id": "C_APPLIANCE",
+      "category_name": "家用电器",
+      "decision": "需人工",
+      "outside_window_decision": "不可退换",
+      "window_days": 15,
+      "products": [
+        {
+          "product_id": "P003",
+          "name": "沁风 1.5 匹变频空调"
+        },
+        {
+          "product_id": "P004",
+          "name": "沁风 10 公斤滚筒洗衣机"
+        }
+      ],
+      "standards": [
+        {
+          "standard_id": "S_R2_none",
+          "damage_type": "无明显破损",
+          "is_non_human": false,
+          "threshold": "无可见破损转人工复核"
+        }
+      ],
+      "representative": {
+        "product_id": "P003",
+        "product_name": "沁风 1.5 匹变频空调",
+        "damage_type": "无明显破损",
+        "path_nodes": [
+          "Product:P003",
+          "Category:C_APPLIANCE",
+          "Rule:R2",
+          "Window:W_R2",
+          "Standard:S_R2_none"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_evidence": {
+          "standard_id": "S_R2_none",
+          "damage_type": "无明显破损",
+          "is_non_human": false,
+          "threshold": "无可见破损转人工复核"
+        }
+      }
+    },
+    {
+      "rule_id": "R3",
+      "rule_name": "服饰破损与污渍不予退换",
+      "category_id": "C_APPAREL",
+      "category_name": "服饰鞋包",
+      "decision": "不可退换",
+      "outside_window_decision": "不可退换",
+      "window_days": 7,
+      "products": [
+        {
+          "product_id": "P005",
+          "name": "轻岚 连帽卫衣"
+        },
+        {
+          "product_id": "P006",
+          "name": "轻岚 三防夹克"
+        }
+      ],
+      "standards": [
+        {
+          "standard_id": "S_R3_stain",
+          "damage_type": "污渍",
+          "is_non_human": false,
+          "threshold": "油渍颜料等外部污染视为人为"
+        },
+        {
+          "standard_id": "S_R3_missing",
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "拉链或纽扣等配件缺失"
+        }
+      ],
+      "representative": {
+        "product_id": "P005",
+        "product_name": "轻岚 连帽卫衣",
+        "damage_type": "污渍",
+        "path_nodes": [
+          "Product:P005",
+          "Category:C_APPAREL",
+          "Rule:R3",
+          "Window:W_R3",
+          "Standard:S_R3_stain"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_evidence": {
+          "standard_id": "S_R3_stain",
+          "damage_type": "污渍",
+          "is_non_human": false,
+          "threshold": "油渍颜料等外部污染视为人为"
+        }
+      }
+    },
+    {
+      "rule_id": "R4",
+      "rule_name": "美妆非人为破损退换",
+      "category_id": "C_BEAUTY",
+      "category_name": "美妆个护",
+      "decision": "可退换",
+      "outside_window_decision": "不可退换",
+      "window_days": 7,
+      "products": [
+        {
+          "product_id": "P011",
+          "name": "云栖 修护精华液"
+        },
+        {
+          "product_id": "P012",
+          "name": "云栖 丝绒口红"
+        }
+      ],
+      "standards": [
+        {
+          "standard_id": "S_R4_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且商品未拆封"
+        },
+        {
+          "standard_id": "S_R4_missing",
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "正装或赠品配件缺失"
+        },
+        {
+          "standard_id": "S_R4_crack",
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "瓶身或外壳非人为开裂"
+        }
+      ],
+      "representative": {
+        "product_id": "P011",
+        "product_name": "云栖 修护精华液",
+        "damage_type": "包装破损",
+        "path_nodes": [
+          "Product:P011",
+          "Category:C_BEAUTY",
+          "Rule:R4",
+          "Window:W_R4",
+          "Standard:S_R4_pkg"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_evidence": {
+          "standard_id": "S_R4_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且商品未拆封"
+        }
+      }
+    },
+    {
+      "rule_id": "R5",
+      "rule_name": "家居破损仅补发不支持退换",
+      "category_id": "C_HOME",
+      "category_name": "家居日用",
+      "decision": "不可退换",
+      "outside_window_decision": "不可退换",
+      "window_days": 15,
+      "products": [
+        {
+          "product_id": "P013",
+          "name": "素居 陶瓷保温杯"
+        },
+        {
+          "product_id": "P014",
+          "name": "素居 玻璃冷水壶"
+        }
+      ],
+      "standards": [
+        {
+          "standard_id": "S_R5_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且内部商品受损"
+        },
+        {
+          "standard_id": "S_R5_crack",
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "陶瓷玻璃等材质非人为开裂"
+        }
+      ],
+      "representative": {
+        "product_id": "P013",
+        "product_name": "素居 陶瓷保温杯",
+        "damage_type": "包装破损",
+        "path_nodes": [
+          "Product:P013",
+          "Category:C_HOME",
+          "Rule:R5",
+          "Window:W_R5",
+          "Standard:S_R5_pkg"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_evidence": {
+          "standard_id": "S_R5_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且内部商品受损"
+        }
+      }
+    },
+    {
+      "rule_id": "R6",
+      "rule_name": "运动户外非人为破损退换",
+      "category_id": "C_SPORTS",
+      "category_name": "运动户外",
+      "decision": "可退换",
+      "outside_window_decision": "不可退换",
+      "window_days": 15,
+      "products": [
+        {
+          "product_id": "P015",
+          "name": "劲野 轻量跑鞋"
+        },
+        {
+          "product_id": "P016",
+          "name": "劲野 登山冲锋衣"
+        }
+      ],
+      "standards": [
+        {
+          "standard_id": "S_R6_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且内部商品受损"
+        },
+        {
+          "standard_id": "S_R6_missing",
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "随附配件或零件缺失"
+        },
+        {
+          "standard_id": "S_R6_crack",
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "鞋面或器材非人为开裂"
+        }
+      ],
+      "representative": {
+        "product_id": "P015",
+        "product_name": "劲野 轻量跑鞋",
+        "damage_type": "包装破损",
+        "path_nodes": [
+          "Product:P015",
+          "Category:C_SPORTS",
+          "Rule:R6",
+          "Window:W_R6",
+          "Standard:S_R6_pkg"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_evidence": {
+          "standard_id": "S_R6_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且内部商品受损"
+        }
+      }
+    },
+    {
+      "rule_id": "R7",
+      "rule_name": "宠物用品破损人工复核",
+      "category_id": "C_PET",
+      "category_name": "宠物用品",
+      "decision": "需人工",
+      "outside_window_decision": "不可退换",
+      "window_days": 7,
+      "products": [
+        {
+          "product_id": "P017",
+          "name": "喵宠 自动喂食器"
+        },
+        {
+          "product_id": "P018",
+          "name": "喵宠 宠物航空箱"
+        }
+      ],
+      "standards": [
+        {
+          "standard_id": "S_R7_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损需人工核验内容物"
+        },
+        {
+          "standard_id": "S_R7_none",
+          "damage_type": "无明显破损",
+          "is_non_human": false,
+          "threshold": "无可见破损转人工复核"
+        }
+      ],
+      "representative": {
+        "product_id": "P017",
+        "product_name": "喵宠 自动喂食器",
+        "damage_type": "包装破损",
+        "path_nodes": [
+          "Product:P017",
+          "Category:C_PET",
+          "Rule:R7",
+          "Window:W_R7",
+          "Standard:S_R7_pkg"
+        ],
+        "path_rels": [
+          "BelongsTo",
+          "AppliesTo",
+          "HasWindow",
+          "HasStandard"
+        ],
+        "hops": 4,
+        "rule_evidence": {
+          "standard_id": "S_R7_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损需人工核验内容物"
+        }
+      }
+    }
+  ],
+  "boundary_cases": [
+    {
+      "rule_id": "R1",
+      "product_id": "P001",
+      "damage_type": "包装破损",
+      "window_days": 7,
+      "signed_days": 7,
+      "expected_hops": 4,
+      "actual_hops": 4,
+      "expected_evidence": true,
+      "actual_evidence": true,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    },
+    {
+      "rule_id": "R1",
+      "product_id": "P001",
+      "damage_type": "包装破损",
+      "window_days": 7,
+      "signed_days": 8,
+      "expected_hops": 3,
+      "actual_hops": 3,
+      "expected_evidence": false,
+      "actual_evidence": false,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    },
+    {
+      "rule_id": "R2",
+      "product_id": "P003",
+      "damage_type": "无明显破损",
+      "window_days": 15,
+      "signed_days": 15,
+      "expected_hops": 4,
+      "actual_hops": 4,
+      "expected_evidence": true,
+      "actual_evidence": true,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    },
+    {
+      "rule_id": "R2",
+      "product_id": "P003",
+      "damage_type": "无明显破损",
+      "window_days": 15,
+      "signed_days": 16,
+      "expected_hops": 3,
+      "actual_hops": 3,
+      "expected_evidence": false,
+      "actual_evidence": false,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    },
+    {
+      "rule_id": "R3",
+      "product_id": "P005",
+      "damage_type": "污渍",
+      "window_days": 7,
+      "signed_days": 7,
+      "expected_hops": 4,
+      "actual_hops": 4,
+      "expected_evidence": true,
+      "actual_evidence": true,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    },
+    {
+      "rule_id": "R3",
+      "product_id": "P005",
+      "damage_type": "污渍",
+      "window_days": 7,
+      "signed_days": 8,
+      "expected_hops": 3,
+      "actual_hops": 3,
+      "expected_evidence": false,
+      "actual_evidence": false,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    },
+    {
+      "rule_id": "R4",
+      "product_id": "P011",
+      "damage_type": "包装破损",
+      "window_days": 7,
+      "signed_days": 7,
+      "expected_hops": 4,
+      "actual_hops": 4,
+      "expected_evidence": true,
+      "actual_evidence": true,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    },
+    {
+      "rule_id": "R4",
+      "product_id": "P011",
+      "damage_type": "包装破损",
+      "window_days": 7,
+      "signed_days": 8,
+      "expected_hops": 3,
+      "actual_hops": 3,
+      "expected_evidence": false,
+      "actual_evidence": false,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    },
+    {
+      "rule_id": "R5",
+      "product_id": "P013",
+      "damage_type": "包装破损",
+      "window_days": 15,
+      "signed_days": 15,
+      "expected_hops": 4,
+      "actual_hops": 4,
+      "expected_evidence": true,
+      "actual_evidence": true,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    },
+    {
+      "rule_id": "R5",
+      "product_id": "P013",
+      "damage_type": "包装破损",
+      "window_days": 15,
+      "signed_days": 16,
+      "expected_hops": 3,
+      "actual_hops": 3,
+      "expected_evidence": false,
+      "actual_evidence": false,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    },
+    {
+      "rule_id": "R6",
+      "product_id": "P015",
+      "damage_type": "包装破损",
+      "window_days": 15,
+      "signed_days": 15,
+      "expected_hops": 4,
+      "actual_hops": 4,
+      "expected_evidence": true,
+      "actual_evidence": true,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    },
+    {
+      "rule_id": "R6",
+      "product_id": "P015",
+      "damage_type": "包装破损",
+      "window_days": 15,
+      "signed_days": 16,
+      "expected_hops": 3,
+      "actual_hops": 3,
+      "expected_evidence": false,
+      "actual_evidence": false,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    },
+    {
+      "rule_id": "R7",
+      "product_id": "P017",
+      "damage_type": "包装破损",
+      "window_days": 7,
+      "signed_days": 7,
+      "expected_hops": 4,
+      "actual_hops": 4,
+      "expected_evidence": true,
+      "actual_evidence": true,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    },
+    {
+      "rule_id": "R7",
+      "product_id": "P017",
+      "damage_type": "包装破损",
+      "window_days": 7,
+      "signed_days": 8,
+      "expected_hops": 3,
+      "actual_hops": 3,
+      "expected_evidence": false,
+      "actual_evidence": false,
+      "outside_window_decision": "不可退换",
+      "ok": true
+    }
+  ],
+  "query_samples": [
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P001",
+        "damage_type": "包装破损"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P001",
+        "Category:C_MOBILE",
+        "Rule:R1",
+        "Window:W_R1",
+        "Standard:S_R1_pkg"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P001",
+        "damage_type": "污渍"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P001",
+        "Category:C_MOBILE",
+        "Rule:R1",
+        "Window:W_R1",
+        "Standard:S_R1_stain"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P001",
+        "damage_type": "缺件"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P001",
+        "Category:C_MOBILE",
+        "Rule:R1",
+        "Window:W_R1",
+        "Standard:S_R1_missing"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P001",
+        "damage_type": "裂痕"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P001",
+        "Category:C_MOBILE",
+        "Rule:R1",
+        "Window:W_R1",
+        "Standard:S_R1_crack"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P003",
+        "damage_type": "无明显破损"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P003",
+        "Category:C_APPLIANCE",
+        "Rule:R2",
+        "Window:W_R2",
+        "Standard:S_R2_none"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P005",
+        "damage_type": "污渍"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P005",
+        "Category:C_APPAREL",
+        "Rule:R3",
+        "Window:W_R3",
+        "Standard:S_R3_stain"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P005",
+        "damage_type": "缺件"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P005",
+        "Category:C_APPAREL",
+        "Rule:R3",
+        "Window:W_R3",
+        "Standard:S_R3_missing"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P011",
+        "damage_type": "包装破损"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P011",
+        "Category:C_BEAUTY",
+        "Rule:R4",
+        "Window:W_R4",
+        "Standard:S_R4_pkg"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P011",
+        "damage_type": "缺件"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P011",
+        "Category:C_BEAUTY",
+        "Rule:R4",
+        "Window:W_R4",
+        "Standard:S_R4_missing"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P011",
+        "damage_type": "裂痕"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P011",
+        "Category:C_BEAUTY",
+        "Rule:R4",
+        "Window:W_R4",
+        "Standard:S_R4_crack"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P013",
+        "damage_type": "包装破损"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P013",
+        "Category:C_HOME",
+        "Rule:R5",
+        "Window:W_R5",
+        "Standard:S_R5_pkg"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P013",
+        "damage_type": "裂痕"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P013",
+        "Category:C_HOME",
+        "Rule:R5",
+        "Window:W_R5",
+        "Standard:S_R5_crack"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P015",
+        "damage_type": "包装破损"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P015",
+        "Category:C_SPORTS",
+        "Rule:R6",
+        "Window:W_R6",
+        "Standard:S_R6_pkg"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P015",
+        "damage_type": "缺件"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P015",
+        "Category:C_SPORTS",
+        "Rule:R6",
+        "Window:W_R6",
+        "Standard:S_R6_missing"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P015",
+        "damage_type": "裂痕"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P015",
+        "Category:C_SPORTS",
+        "Rule:R6",
+        "Window:W_R6",
+        "Standard:S_R6_crack"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P017",
+        "damage_type": "包装破损"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P017",
+        "Category:C_PET",
+        "Rule:R7",
+        "Window:W_R7",
+        "Standard:S_R7_pkg"
+      ]
+    },
+    {
+      "query": "q_rule_2",
+      "params": {
+        "product_id": "P017",
+        "damage_type": "无明显破损"
+      },
+      "rows": 1,
+      "hops": 4,
+      "path_nodes": [
+        "Product:P017",
+        "Category:C_PET",
+        "Rule:R7",
+        "Window:W_R7",
+        "Standard:S_R7_none"
+      ]
+    }
+  ]
+}

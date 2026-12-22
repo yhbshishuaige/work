@@ -1,7 +1,8 @@
-# Cypher 查询模板与检索节点说明（第 2 周 A2-1，已按 D2-1 标注对齐）
+# Cypher 查询模板与检索节点说明（w4 七簇口径：5 条查询未改，覆盖 7 条规则 / 17 标准）
 
 > **角色代号**：A 图谱与数据工程 ｜ B 多模态感知 ｜ C 编排与工具层 ｜ D 评测与归因 ｜ E 部署与可观测性 ｜ F 集成与交付（D、F 同一人）；组长为分工表外统筹。
 > 契约基准：《接口契约 v1.1》§3 / §3.1 / §4.3 / §8.1。
+> **w4 说明**：查询语句、四字段、跳数口径均未改；新增 R4–R7 四簇后，5 条查询在 7 条规则 / 17 条标准上全量回归通过（`eval/w4/cluster_check.py` 24/24）。当前库 86 节点 / 77 关系（结构 58 + 订单 28）。
 
 ## 1. 文件与分工
 
@@ -80,12 +81,16 @@ graph_retrieve(state)   # 契约 §4.3，只写自己负责的字段
  "category_id": null, "rule_evidence": null, "error": "E02"}
 ```
 
-### 3.6 三条规则的代表商品（`q_rule_1` 原样输出）
+### 3.6 七条规则簇的代表商品（`q_rule_1` 原样输出；w4 由 `eval/w4/cluster_check.py` 全量验证）
 
 ```json
 [{"path_nodes": ["Product:P001", "Category:C_MOBILE", "Rule:R1", "Window:W_R1"], "path_rels": ["BelongsTo", "AppliesTo", "HasWindow"], "hops": 3, "rule_ids": ["R1"]}]
 [{"path_nodes": ["Product:P003", "Category:C_APPLIANCE", "Rule:R2", "Window:W_R2"], "path_rels": ["BelongsTo", "AppliesTo", "HasWindow"], "hops": 3, "rule_ids": ["R2"]}]
 [{"path_nodes": ["Product:P005", "Category:C_APPAREL", "Rule:R3", "Window:W_R3"], "path_rels": ["BelongsTo", "AppliesTo", "HasWindow"], "hops": 3, "rule_ids": ["R3"]}]
+[{"path_nodes": ["Product:P011", "Category:C_BEAUTY", "Rule:R4", "Window:W_R4"], "path_rels": ["BelongsTo", "AppliesTo", "HasWindow"], "hops": 3, "rule_ids": ["R4"]}]
+[{"path_nodes": ["Product:P013", "Category:C_HOME", "Rule:R5", "Window:W_R5"], "path_rels": ["BelongsTo", "AppliesTo", "HasWindow"], "hops": 3, "rule_ids": ["R5"]}]
+[{"path_nodes": ["Product:P015", "Category:C_SPORTS", "Rule:R6", "Window:W_R6"], "path_rels": ["BelongsTo", "AppliesTo", "HasWindow"], "hops": 3, "rule_ids": ["R6"]}]
+[{"path_nodes": ["Product:P017", "Category:C_PET", "Rule:R7", "Window:W_R7"], "path_rels": ["BelongsTo", "AppliesTo", "HasWindow"], "hops": 3, "rule_ids": ["R7"]}]
 ```
 
 ### 3.7 `q_rule_3`，`P001` + `damage_type=null`：展开 R1 全部 4 条标准
@@ -102,7 +107,7 @@ graph_retrieve(state)   # 契约 §4.3，只写自己负责的字段
 | 输入 | 行为 | 归属 |
 | --- | --- | --- |
 | 商品不存在（P999） | 0 行 / `error=E02` | E02 |
-| 品类无规则（P007–P010） | 0 行 / `error=E02` | E02 |
+| 品类无规则（C_DIGITAL P007/P008、C_FRESH P009/P010） | 0 行 / `error=E02` | E02（w4 仍保留 4 条） |
 | 规则存在但破损类型未被标准覆盖（P003 裂痕） | 3 跳 + `rule_evidence=null`、`error=null` | 非 E02，由 `decide` 转需人工 |
 | 窗口外 | 3 跳（不取标准） | 非 E02；C 取 `outside_window_decision`（当前 `不可退换`） |
 | 规则缺窗口（人为删边） | 0 行；`init_graph --verify-only` 同时报规则缺口 | E02 / 数据缺陷 |
@@ -135,7 +140,8 @@ v1.1 §8.1 原文写"null 一律需人工"，与本条会冲突；按第 1 条�
 3. **品类改名**：`C_CLOTHING` → `C_APPAREL`。
 4. **商品目录重排**：P003/P004 = 空调/洗衣机（家电），P005/P006 = 卫衣/夹克（服饰）。
 5. **新增 `Rule.outside_window_decision`**：窗口外结论统一为 `不可退换`（与 D2-1 的 t_004 / t_015 标注一致），由 `q_window` 返回，C 直接取。
-6. **规模**：40/35 → **38/33**（结构 28 + 订单 10；关系 23 + 订单 10）。
+6. **规模**：w2 38/33 → w3 48/43 → **w4 86/77**（结构 58 + 订单 28；关系 49 + 订单 28）。
+7. **w4 追加 R4–R7 四簇**：C_BEAUTY（P011/P012，R4 7 天可退换，3 标准）、C_HOME（P013/P014，R5 15 天不可退换，2 标准）、C_SPORTS（P015/P016，R6 15 天可退换，3 标准）、C_PET（P017/P018，R7 7 天需人工，2 标准）。查询模板与四字段零改动，`eval/w4/cluster_check.py` 24/24 覆盖 7 簇完整链路与 17 条标准。
 
 ## 8. 实测记录（2026-12-06）
 

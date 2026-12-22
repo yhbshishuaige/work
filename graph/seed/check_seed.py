@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""check_seed.py — 种子数据静态校验（第 2 周 A2-2 版）。
+"""check_seed.py — 种子数据静态校验（第 4 周 w4 七簇版，保持 10 项检查）。
 
 不依赖 Neo4j，只读 graph/seed/ 下的 csv，做 10 项可核对检查：
 文件存在、UTF-8 无 BOM、表头与空行、行数、主键、枚举、外键、
-规则覆盖率、数值合法性、订单表（10 笔 + 含时区 pay_time）。
+规则覆盖率、数值合法性、订单表（28 笔 + 含时区 pay_time）。
 
-第 2 周变化（仍保持 10 项检查）：orders.csv 由 3 笔补到 10 笔，新增 pay_time 列；
-rules.csv 新增 outside_window_decision 列（窗口外结论，第 2 周 D2-2 对齐时定稿）
-（ISO 8601 含 +08:00，供 C 的 order_info 五字段直接使用）；第 10 项同时校验
-signed_date 与 pay_time 的先后关系，并在末尾打印窗口覆盖摘要（信息项，不计入 PASS/FAIL）。
+w4 七簇口径（在 w3 基础上追加，不改既有 5 品类 / 10 商品 / R1–R3 / P001–P010）：
+  categories 9 / products 18 / rules 7 / windows 7 / standards 17 / orders 28；
+  R4 美妆个护、R5 家居日用、R6 运动户外、R7 宠物用品为新增 4 簇；
+  C_DIGITAL / C_FRESH 仍无规则（E02 样本不变）。
+第 10 项同时校验 signed_date 与 pay_time 的先后关系，并在末尾打印窗口覆盖摘要（信息项，不计入 PASS/FAIL）。
 
 用法：
     python check_seed.py                 # 校验脚本同目录下的 csv
@@ -30,6 +31,7 @@ from pathlib import Path
 # 与 B-2 破损枚举、D-3 gold_answer 逐字一致的冻结口径
 DAMAGE_TYPES = ["裂痕", "污渍", "缺件", "包装破损", "无明显破损"]
 DECISIONS = ["可退换", "不可退换", "需人工"]
+EXPECTED_ORDERS = 28
 
 REQUIRED_FILES = ["categories.csv", "products.csv", "rules.csv", "windows.csv", "standards.csv"]
 OPTIONAL_FILES = ["orders.csv"]
@@ -43,8 +45,8 @@ EXPECTED_HEADER = {
     "orders.csv": ["order_id", "product_id", "signed_date", "pay_time", "buyer_id", "status"],
 }
 
-MIN_ROWS = {"categories.csv": 5, "products.csv": 10, "rules.csv": 3, "windows.csv": 3, "standards.csv": 6}
-EXACT_ROWS = {"categories.csv": 5, "products.csv": 10, "rules.csv": 3}
+MIN_ROWS = {"categories.csv": 9, "products.csv": 18, "rules.csv": 7, "windows.csv": 7, "standards.csv": 17}
+EXACT_ROWS = {"categories.csv": 9, "products.csv": 18, "rules.csv": 7}
 
 DATE_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 PAY_TIME_PATTERN = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\+08:00$")
@@ -156,7 +158,7 @@ def main(argv: list[str] | None = None) -> int:
             row_errors.append(f"{name}: {actual} 行，少于要求 {minimum} 行")
         elif name in EXACT_ROWS and actual != EXACT_ROWS[name]:
             row_errors.append(f"{name}: {actual} 行，要求恰好 {EXACT_ROWS[name]} 行")
-    report.add("行数 5 / 10 / 3 / ≥3 / ≥6", not row_errors, "\n".join(row_errors))
+    report.add("行数 9 / 18 / 7 / 7 / 17（w4 七簇）", not row_errors, "\n".join(row_errors))
 
     # 5. 主键唯一且非空
     key_errors = []
@@ -216,7 +218,7 @@ def main(argv: list[str] | None = None) -> int:
             cover_errors.append(f"{rule_id}: windows.csv 无记录")
         if rule_id not in covered_standards:
             cover_errors.append(f"{rule_id}: standards.csv 无记录")
-    report.add("3 条规则均覆盖窗口与破损标准", not cover_errors, "\n".join(cover_errors))
+    report.add("7 条规则均覆盖窗口与破损标准", not cover_errors, "\n".join(cover_errors))
 
     # 9. 数值合法性
     num_errors = []
@@ -244,9 +246,12 @@ def main(argv: list[str] | None = None) -> int:
             num_errors.append(f"rules {row['rule_id']}.priority='{row['priority']}' 非整数")
     report.add("数值字段合法（price/days/level/priority）", not num_errors, "\n".join(num_errors))
 
-    # 10. 订单表（A2-2 交付物：10 笔，含时区 pay_time）
+    # 10. 订单表（w4 交付物：28 笔，含时区 pay_time；前 20 笔与 w3 标注对齐不变）
     if "orders.csv" in tables:
         order_errors = []
+        if len(tables["orders.csv"]) != EXPECTED_ORDERS:
+            order_errors.append(
+                f"orders.csv 行数 {len(tables['orders.csv'])}，期望 {EXPECTED_ORDERS} 笔（w3 的 20 笔 + w4 新增 8 笔）")
         for row in tables["orders.csv"]:
             if not DATE_PATTERN.match(row["signed_date"]):
                 order_errors.append(

@@ -1,14 +1,13 @@
 #!/usr/bin/env python3
-"""init_graph.py — 一键建图与完整性校验（第 2 周 A2-5 容器适配版）。
+"""init_graph.py — 一键建图与完整性校验（w4 七簇版）。
 
 流程：等待 Neo4j 就绪 →（可选）清库 → 建 schema → 灌 6 张种子 csv
       → 完整性校验 → 输出报告。
 
-第 2 周变化：
-  1) 默认连接容器服务名 bolt://neo4j:7687，可用 .env / 环境变量覆盖；
-  2) --wait 秒数：compose 启动时轮询探活，Neo4j 未 healthy 不退出；
-  3) orders.csv w3 对齐标注扩到 20 笔，含时区 pay_time，外键与窗口覆盖在报告里逐项列出；
-  4) 口令只从 .env / 环境变量读，日志与报告均不打印口令。
+w4 口径（在 w3 48/43 基础上追加，不删除既有节点）：
+  - 追加 4 品类 / 8 商品 / 4 规则 / 4 窗口 / 10 标准 / 8 订单 → 86 节点 / 77 关系；
+  - 7 条规则（R1–R7）各成一个完整可查询链路簇，C_DIGITAL / C_FRESH 仍无规则（E02）；
+  - 不改 schema、5 条 Cypher 与 retrieve() 四字段接口；增量执行（不带 --reset）即可在现有库追加。
 
 幂等：schema 全部 IF NOT EXISTS，数据全部 MERGE，重复执行不报错、不产生重复节点。
 日志：graph/logs/init_YYYYMMDD.log（同时打印到控制台）。
@@ -369,13 +368,35 @@ def render_chain(path_nodes: list[str], path_rels: list[str]) -> str:
 
 
 def sample_paths(session, query_dir: Path) -> list[dict]:
-    """用 q_rule_1 跑 3 个代表商品，作为报告里的路径证据。"""
+    """用 q_rule_1 跑每条规则簇的代表商品（R1–R7）+ 一个 E02 商品，作为报告路径证据。"""
     query_path = query_dir / "q_rule_1.cypher"
     if not query_path.is_file():
         return []
     query = query_path.read_text(encoding="utf-8")
+    # 每条规则取 product_id 最小的代表商品，确保 7 簇都能抽到
+    reps = [
+        row["product_id"]
+        for row in session.run(
+            """
+            MATCH (p:Product)-[:BelongsTo]->(:Category)-[:AppliesTo]->(r:Rule)
+            WITH r, min(p.product_id) AS product_id
+            RETURN product_id ORDER BY r.rule_id
+            """
+        )
+    ]
+    # 追加一个 E02 代表（无规则品类）
+    e02 = [
+        row["product_id"]
+        for row in session.run(
+            """
+            MATCH (p:Product)
+            WHERE NOT (p)-[:BelongsTo]->(:Category)-[:AppliesTo]->(:Rule)
+            RETURN p.product_id AS product_id ORDER BY p.product_id LIMIT 1
+            """
+        )
+    ]
     samples = []
-    for product_id in ("P001", "P005", "P007"):
+    for product_id in reps + e02:
         try:
             record = session.run(query, product_id=product_id).single()
         except Exception as exc:  # 报告阶段不因抽样失败中断建图
@@ -444,7 +465,8 @@ def order_coverage(data_dir: Path, reference_date: str) -> list[dict]:
 
 
 def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
-                  db_rows: dict, mode: str, coverage_rows: list[dict]) -> str:
+                  db_rows: dict, mode: str, coverage_rows: list[dict],
+                  expected_orders: int = 28) -> str:
     now = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     version = metrics["neo4j_version"]
     node_rows = "\n".join(f"| {k} | {v} |" for k, v in metrics["node_counts"].items())
@@ -489,13 +511,29 @@ def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
         if not rule_gap
         else f"{metrics['total_rules'] - len(set(rule_gap))}/{metrics['total_rules']}"
     )
-    # 结构节点 = 10 Product + 5 Category + 3 Rule + 3 Window + 7 Standard = 28；关系 = 10+3+3+7 = 23
-    struct_nodes = 28
-    struct_rels = 23
+    # 结构节点 = Product + Category + Rule + Window + Standard；结构关系 = BelongsTo + AppliesTo + HasWindow + HasStandard
+    struct_nodes = (
+        metrics["node_counts"]["Product"] + metrics["node_counts"]["Category"]
+        + metrics["node_counts"]["Rule"] + metrics["node_counts"]["Window"]
+        + metrics["node_counts"]["Standard"]
+    )
+    struct_rels = (
+        metrics["rel_counts"]["BelongsTo"] + metrics["rel_counts"]["AppliesTo"]
+        + metrics["rel_counts"]["HasWindow"] + metrics["rel_counts"]["HasStandard"]
+    )
     expected_nodes = struct_nodes + metrics["orders_total"]
     expected_rels = struct_rels + metrics["orders_total"]
+    node_formula = (
+        f"{metrics['node_counts']['Product']} Product + {metrics['node_counts']['Category']} Category + "
+        f"{metrics['node_counts']['Rule']} Rule + {metrics['node_counts']['Window']} Window + "
+        f"{metrics['node_counts']['Standard']} Standard = {struct_nodes}"
+    )
+    rel_formula = (
+        f"{metrics['rel_counts']['BelongsTo']} BelongsTo + {metrics['rel_counts']['AppliesTo']} AppliesTo + "
+        f"{metrics['rel_counts']['HasWindow']} HasWindow + {metrics['rel_counts']['HasStandard']} HasStandard = {struct_rels}"
+    )
 
-    return f"""# 图谱初始化与完整性报告（第 2 周 A2-3）
+    return f"""# 图谱初始化与完整性报告（w4 七簇口径）
 
 > 本文件由 `graph/init_graph.py --report` 生成，数字取自本次真实执行，请勿手改；重跑脚本会刷新。
 > 生成时间：{now}　|　耗时：{elapsed:.1f} s　|　Neo4j：{version['v']} {version['edition']}
@@ -524,9 +562,9 @@ def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
 {rel_rows}
 | **合计** | **{metrics['rels_total']}** |
 
-- 计数口径：28 个结构节点（10 Product + 5 Category + 3 Rule + 3 Window + 7 Standard）+ 订单数 N；关系 23 条 + 订单数 N。
+- 计数口径：{struct_nodes} 个结构节点（{node_formula}）+ 订单数 N；关系 {struct_rels} 条（{rel_formula}）+ 订单数 N。
 - 本次 N = {metrics['orders_total']}，预期 {expected_nodes} 节点 / {expected_rels} 关系，实测 {metrics['nodes_total']} / {metrics['rels_total']}，**{'一致' if expected_nodes == metrics['nodes_total'] and expected_rels == metrics['rels_total'] else '不一致'}**。
-- 与第 1 周“33 节点 / 28 关系”的差异：第 1 周 orders.csv 为 3 笔（30+3=33，标准 9 条）；本周按 D2-1 标注对齐后标准为 7 条、订单 20 笔（w3 以标注为准，28+20=48）。**不是数据丢失**，是订单与标准口径变化，详见 `docs/selfcheck_yanghaobo.md`。
+- 历史口径：w1 33/28（9 标准 + 3 订单）、w2 定稿 38/33（7 标准 + 10 订单）、w3 48/43（7 标准 + 20 订单）；w4 在现有库追加 4 簇后为 **86/77（58+28 / 49+28）**。旧节点、旧 ID 与旧订单号全部保留，无数据丢失。
 - 唯一约束：{len(metrics['constraints'])}/3（{', '.join(metrics['constraints']) or '缺失'}）
 - 检索索引：{len(metrics['indexes'])}/2（{', '.join(metrics['indexes']) or '缺失'}）
 
@@ -535,8 +573,8 @@ def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
 | 校验项 | 结果 | 判定 |
 | --- | --- | --- |
 | 孤立节点数 | {metrics['orphans']} | {'PASS（必须为 0）' if metrics['orphans'] == 0 else 'FAIL'} |
-| 3 条规则覆盖率 | {coverage} | {'PASS' if not rule_gap else 'FAIL：缺窗口 ' + str(metrics['rules_without_window']) + '，缺标准 ' + str(metrics['rules_without_standard'])} |
-| 订单数 | {metrics['orders_total']} | {'PASS（w3 以标注为准：20 笔）' if metrics['orders_total'] == 20 else 'FAIL'} |
+| {metrics['total_rules']} 条规则覆盖率 | {coverage} | {'PASS' if not rule_gap else 'FAIL：缺窗口 ' + str(metrics['rules_without_window']) + '，缺标准 ' + str(metrics['rules_without_standard'])} |
+| 订单数 | {metrics['orders_total']} | {'PASS（w4 七簇口径：' + str(expected_orders) + ' 笔）' if metrics['orders_total'] == expected_orders else 'FAIL（期望 ' + str(expected_orders) + ' 笔）'} |
 | 订单 → 商品外键 | {metrics['orders_without_product']} 笔悬空 | {'PASS（0 悬空）' if metrics['orders_without_product'] == 0 else 'FAIL'} |
 | 订单 pay_time 含时区 | {metrics['orders_missing_pay_time']} 笔缺失 | {'PASS（0 缺失）' if metrics['orders_missing_pay_time'] == 0 else 'FAIL'} |
 | 悬空关系 | 由 MERGE 前 MATCH 保证，缺失即报错退出 | PASS |
@@ -547,7 +585,7 @@ def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
 | --- | --- | --- | --- |
 {pw_rows}
 
-（命中窗口 0 的商品：{e02_products}；其品类 C_DIGITAL / C_FRESH 暂无规则，正是接口错误码 E02「无匹配规则」的复现样本，属已知口径，不算缺陷。）
+（命中窗口 0 的商品：{e02_products}；其品类 C_DIGITAL / C_FRESH 暂无规则，正是接口错误码 E02「无匹配规则」的复现样本，属已知口径，不算缺陷。其余 7 个品类/7 条规则各成一簇，完整链路见 `eval/w4/cluster_check.py`。）
 
 ## 5. 订单窗口覆盖（A2-2，参考日 {env['DEMO_REFERENCE_DATE']}）
 
@@ -555,11 +593,11 @@ def render_report(metrics: dict, samples: list[dict], elapsed: float, env: dict,
 | --- | --- | --- | --- | --- | --- | --- |
 {coverage_rows_md}
 
-- 覆盖要求：R1 手机 7 天内/外、R2 家电 15 天内/外、R3 服饰 7 天内/外；本次三类均有窗口内与窗口外（含 7 天、15 天边界）样本。
+- 覆盖要求：7 条规则均覆盖窗口内/外（含 7 天、15 天边界）样本；新增 R4–R7 的 8 笔订单与既有 R1–R3 的 20 笔订单全部在表内列出。
 - 窗口外样本：{'、'.join(row['order_id'] for row in coverage_fail) if coverage_fail else '无'}。
 - pay_time 为 ISO 8601 含 `+08:00`，直接对应 C 的 `order_info.pay_time`；`signed_days` 由参考日与 `signed_date` 计算，与 C 的 smoke 用例（2026-11-28）一致。
 
-## 6. 三条规则路径抽样（q_rule_1 实跑）
+## 6. {metrics['total_rules']} 条规则路径抽样（q_rule_1 实跑，每簇 1 个代表商品 + 1 个 E02 商品）
 
 `path_nodes` 为 `array<string>`，元素格式 `Type:id`（接口契约 v1.1 §3）；下表“窗口”列为路径末节点。
 
@@ -651,8 +689,10 @@ def main(argv: list[str] | None = None) -> int:
     elapsed = time.time() - started
     report_path = Path(args.report)
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    mode = "verify-only（只校验）" if args.verify_only else ("reset（清库重建）" if args.reset else "incremental（增量刷新）")
-    report_path.write_text(render_report(metrics, samples, elapsed, env, db_rows, mode, coverage_rows), encoding="utf-8")
+    mode = "verify-only（只校验）" if args.verify_only else ("reset（清库重建）" if args.reset else "incremental（增量追加，不清库）")
+    orders_csv = Path(args.data_dir) / "orders.csv"
+    expected_orders = len(read_csv(orders_csv, ["order_id", "product_id", "signed_date", "pay_time"])) if orders_csv.is_file() else metrics["orders_total"]
+    report_path.write_text(render_report(metrics, samples, elapsed, env, db_rows, mode, coverage_rows, expected_orders), encoding="utf-8")
 
     LOGGER.info("节点计数：%s", metrics["node_counts"])
     LOGGER.info("关系计数：%s", metrics["rel_counts"])

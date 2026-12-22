@@ -3,7 +3,7 @@
 
 对应验收要点：
 ① 三条 Cypher 现场跑通，四字段名逐字一致；P999 返回空结果 + E02，不崩、不 500；
-② init_graph --reset 连跑两次幂等，孤立节点 0，orders 20 笔且外键合法；
+② init_graph --reset 连跑两次幂等，孤立节点 0，orders 28 笔且外键合法；
 ③ 向量基线任给 query 返回 top-5，每条带 rule_id，与 tasks.json 同批可跑。
 
 用法（先确保 Neo4j 已启动）：
@@ -11,7 +11,7 @@
     python eval/a2_acceptance_demo.py
 
 
-脚本只读/重建本项目 6 类标签，不碰同库其他数据；口径按 D2-1 对齐后的 28+N / 23+N 校验。
+脚本只读/重建本项目 6 类标签，不碰同库其他数据；口径按 w4 七簇的 58+N / 49+N 校验（N=28 → 86/77）。
 证据日志写到 docs/a2_acceptance_demo_YYYYMMDD_HHMMSS.log。
 """
 
@@ -189,20 +189,20 @@ def run_init(data_dir: Path | None = None, report: Path | None = None, log_dir: 
 
 
 def check_idempotent() -> None:
-    add_block("② init_graph --reset 连跑两次幂等 + 20 笔订单外键")
+    add_block("② init_graph --reset 连跑两次幂等 + 28 笔订单外键（w4 七簇 86/77）")
     first_code, first, first_out = run_init()
     second_code, second, second_out = run_init()
     same = first == second
     ok = (
         first_code == 0 and second_code == 0
-        and first["node_total"] == 48 and first["rel_total"] == 43
-        and first["orphans"] == 0 and first["orders"] == 20
+        and first["node_total"] == 86 and first["rel_total"] == 77
+        and first["orphans"] == 0 and first["orders"] == 28
         and first["bad_fk"] == 0 and first["bad_pay_time"] == 0
         and same
     )
-    mark("第 1 次 --reset：48 节点 / 43 关系 / 孤立 0 / 订单 20 / 外键 0 悬空", 
-         first_code == 0 and first["node_total"] == 48 and first["rel_total"] == 43
-         and first["orphans"] == 0 and first["orders"] == 20 and first["bad_fk"] == 0,
+    mark("第 1 次 --reset：86 节点 / 77 关系 / 孤立 0 / 订单 28 / 外键 0 悬空",
+         first_code == 0 and first["node_total"] == 86 and first["rel_total"] == 77
+         and first["orphans"] == 0 and first["orders"] == 28 and first["bad_fk"] == 0,
          f"exit={first_code} nodes={first['node_total']} rels={first['rel_total']} "
          f"orphans={first['orphans']} orders={first['orders']} bad_fk={first['bad_fk']}")
     mark("第 2 次 --reset：计数与第 1 次完全一致（幂等）", same,
@@ -214,10 +214,10 @@ def check_idempotent() -> None:
     proc = run([PY, "graph/verify_week2.py", "--json", "docs/verify_week2.json"])
     verify_ok = proc.returncode == 0 and "16 项通过，0 项失败" in proc.stdout
     mark("verify_week2.py 逐项校验 16/16 PASS", verify_ok,
-         "48/43、孤立 0、规则 3/3、订单外键 0、约束 3、索引 2、两次读一致")
+         "86/77、孤立 0、规则 7/7、订单外键 0、约束 3、索引 2、两次读一致")
     log("\n".join(line for line in proc.stdout.splitlines()[-4:]))
     log("\n口径提示：清单写的“33 节点 / 28 关系”是第 1 周口径（9 条标准 + 3 笔订单）；"
-        "本周按 D2-1 标注对齐后标准为 7 条、订单 20 笔（w3 按标注对齐），所以是 48 / 43（28+N / 23+N）。")
+        "w3 为 48/43（7 标准 + 20 订单）；w4 在现有库追加 4 簇后为 86/77（58 结构 + 28 订单）。")
 
 
 
@@ -252,12 +252,14 @@ def check_baseline() -> None:
         proc.returncode == 0
         and summary.get("task_total") == 20
         and summary.get("task_with_rule") == 16
-        and summary.get("hit_at_5", 0) >= 12
+        and summary.get("hit_at_1") == 7
+        and summary.get("hit_at_5") == 11
+        and summary.get("mrr") == 0.5177
     )
-    mark("tasks.json 20 条同批跑出 top-5（16 条有规则，hit@5 ≥ 12）", ok,
+    mark("tasks.json 20 条同批跑出 top-5（17 chunk，hit@1=7/16、hit@5=11/16）", ok,
          f"total={summary.get('task_total')} with_rule={summary.get('task_with_rule')} "
          f"hit@1={summary.get('hit_at_1')} hit@5={summary.get('hit_at_5')} mrr={summary.get('mrr')}")
-    log(f"    逐条结果：eval/vector_baseline_top5.jsonl（20 行，每行 top-5）")
+    log(f"    逐条结果：eval/vector_baseline_top5.jsonl（20 行，每行 top-5；w4 扩展 17 chunk 后指标为 7/16、11/16、0.5177）")
 
 
 def main(argv: list[str] | None = None) -> int:

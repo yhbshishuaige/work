@@ -1,7 +1,7 @@
-# 图谱初始化与完整性报告（第 2 周 A2-3）
+# 图谱初始化与完整性报告（w4 七簇口径）
 
 > 本文件由 `graph/init_graph.py --report` 生成，数字取自本次真实执行，请勿手改；重跑脚本会刷新。
-> 生成时间：2026-12-08 19:54:32　|　耗时：0.5 s　|　Neo4j：5.26.34 community
+> 生成时间：2026-12-22 14:45:46　|　耗时：0.8 s　|　Neo4j：5.26.34 community
 
 ## 1. 执行环境
 
@@ -13,32 +13,32 @@
 | 本次执行模式 | reset（清库重建） |
 | 建图命令 | 本机 `python graph/init_graph.py --reset`；容器 `python deploy/init_data.py --wait 180 --reset` |
 | 参考日（算签收天数） | 2026-11-28（与 C 的 smoke 用例一致） |
-| 种子行数 | categories.csv 5 行, products.csv 10 行, rules.csv 3 行, windows.csv 3 行, standards.csv 7 行, orders.csv 20 行 |
+| 种子行数 | categories.csv 9 行, products.csv 18 行, rules.csv 7 行, windows.csv 7 行, standards.csv 17 行, orders.csv 28 行 |
 
 ## 2. 节点与关系计数
 
 | 节点标签 | 数量 |
 | --- | --- |
-| Order | 20 |
-| Standard | 7 |
-| Window | 3 |
-| Rule | 3 |
-| Category | 5 |
-| Product | 10 |
-| **合计** | **48** |
+| Order | 28 |
+| Standard | 17 |
+| Window | 7 |
+| Rule | 7 |
+| Category | 9 |
+| Product | 18 |
+| **合计** | **86** |
 
 | 关系类型 | 数量 |
 | --- | --- |
-| BelongsTo | 10 |
-| AppliesTo | 3 |
-| HasWindow | 3 |
-| HasStandard | 7 |
-| RefersTo | 20 |
-| **合计** | **43** |
+| BelongsTo | 18 |
+| AppliesTo | 7 |
+| HasWindow | 7 |
+| HasStandard | 17 |
+| RefersTo | 28 |
+| **合计** | **77** |
 
-- 计数口径：28 个结构节点（10 Product + 5 Category + 3 Rule + 3 Window + 7 Standard）+ 订单数 N；关系 23 条 + 订单数 N。
-- 本次 N = 20，预期 48 节点 / 43 关系，实测 48 / 43，**一致**。
-- 与第 1 周“33 节点 / 28 关系”的差异：第 1 周 orders.csv 为 3 笔（30+3=33，标准 9 条）；本周按 D2-1 标注对齐后标准为 7 条、订单 20 笔（w3 以标注为准，28+20=48）。**不是数据丢失**，是订单与标准口径变化，详见 `docs/selfcheck_yanghaobo.md`。
+- 计数口径：58 个结构节点（18 Product + 9 Category + 7 Rule + 7 Window + 17 Standard = 58）+ 订单数 N；关系 49 条（18 BelongsTo + 7 AppliesTo + 7 HasWindow + 17 HasStandard = 49）+ 订单数 N。
+- 本次 N = 28，预期 86 节点 / 77 关系，实测 86 / 77，**一致**。
+- 历史口径：w1 33/28（9 标准 + 3 订单）、w2 定稿 38/33（7 标准 + 10 订单）、w3 48/43（7 标准 + 20 订单）；w4 在现有库追加 4 簇后为 **86/77（58+28 / 49+28）**。旧节点、旧 ID 与旧订单号全部保留，无数据丢失。
 - 唯一约束：3/3（category_id_unique, product_id_unique, rule_id_unique）
 - 检索索引：2/2（product_name_idx, standard_damage_type_idx）
 
@@ -47,8 +47,8 @@
 | 校验项 | 结果 | 判定 |
 | --- | --- | --- |
 | 孤立节点数 | 0 | PASS（必须为 0） |
-| 3 条规则覆盖率 | 3/3 | PASS |
-| 订单数 | 20 | PASS（w3 以标注为准：20 笔） |
+| 7 条规则覆盖率 | 7/7 | PASS |
+| 订单数 | 28 | PASS（w4 七簇口径：28 笔） |
 | 订单 → 商品外键 | 0 笔悬空 | PASS（0 悬空） |
 | 订单 pay_time 含时区 | 0 笔缺失 | PASS（0 缺失） |
 | 悬空关系 | 由 MERGE 前 MATCH 保证，缺失即报错退出 | PASS |
@@ -67,8 +67,16 @@
 | P008 | 云舟 Air 平板 | 0 | 无规则（E02 场景） |
 | P009 | 鲜屿 车厘子礼盒 | 0 | 无规则（E02 场景） |
 | P010 | 鲜屿 大闸蟹礼券 | 0 | 无规则（E02 场景） |
+| P011 | 云栖 修护精华液 | 1 | R4 |
+| P012 | 云栖 丝绒口红 | 1 | R4 |
+| P013 | 素居 陶瓷保温杯 | 1 | R5 |
+| P014 | 素居 玻璃冷水壶 | 1 | R5 |
+| P015 | 劲野 轻量跑鞋 | 1 | R6 |
+| P016 | 劲野 登山冲锋衣 | 1 | R6 |
+| P017 | 喵宠 自动喂食器 | 1 | R7 |
+| P018 | 喵宠 宠物航空箱 | 1 | R7 |
 
-（命中窗口 0 的商品：P007、P008、P009、P010；其品类 C_DIGITAL / C_FRESH 暂无规则，正是接口错误码 E02「无匹配规则」的复现样本，属已知口径，不算缺陷。）
+（命中窗口 0 的商品：P007、P008、P009、P010；其品类 C_DIGITAL / C_FRESH 暂无规则，正是接口错误码 E02「无匹配规则」的复现样本，属已知口径，不算缺陷。其余 7 个品类/7 条规则各成一簇，完整链路见 `eval/w4/cluster_check.py`。）
 
 ## 5. 订单窗口覆盖（A2-2，参考日 2026-11-28）
 
@@ -94,19 +102,32 @@
 | O20261128018 | P008 | 2026-11-22 | 6 | 无规则（E02） | - | - |
 | O20261130019 | P010 | 2026-11-27 | 1 | 无规则（E02） | - | - |
 | O20261129020 | P009 | 2026-11-26 | 2 | 无规则（E02） | - | - |
+| O20261221021 | P011 | 2026-11-21 | 7 | R4 | 7 | 窗口内 |
+| O20261222022 | P012 | 2026-11-19 | 9 | R4 | 7 | 窗口外 |
+| O20261223023 | P013 | 2026-11-13 | 15 | R5 | 15 | 窗口内 |
+| O20261224024 | P014 | 2026-11-12 | 16 | R5 | 15 | 窗口外 |
+| O20261225025 | P015 | 2026-11-20 | 8 | R6 | 15 | 窗口内 |
+| O20261226026 | P016 | 2026-11-12 | 16 | R6 | 15 | 窗口外 |
+| O20261227027 | P017 | 2026-11-28 | 0 | R7 | 7 | 窗口内 |
+| O20261228028 | P018 | 2026-11-20 | 8 | R7 | 7 | 窗口外 |
 
-- 覆盖要求：R1 手机 7 天内/外、R2 家电 15 天内/外、R3 服饰 7 天内/外；本次三类均有窗口内与窗口外（含 7 天、15 天边界）样本。
-- 窗口外样本：O20261125004、O20261126015。
+- 覆盖要求：7 条规则均覆盖窗口内/外（含 7 天、15 天边界）样本；新增 R4–R7 的 8 笔订单与既有 R1–R3 的 20 笔订单全部在表内列出。
+- 窗口外样本：O20261125004、O20261126015、O20261222022、O20261224024、O20261226026、O20261228028。
 - pay_time 为 ISO 8601 含 `+08:00`，直接对应 C 的 `order_info.pay_time`；`signed_days` 由参考日与 `signed_date` 计算，与 C 的 smoke 用例（2026-11-28）一致。
 
-## 6. 三条规则路径抽样（q_rule_1 实跑）
+## 6. 7 条规则路径抽样（q_rule_1 实跑，每簇 1 个代表商品 + 1 个 E02 商品）
 
 `path_nodes` 为 `array<string>`，元素格式 `Type:id`（接口契约 v1.1 §3）；下表“窗口”列为路径末节点。
 
 | 商品 | hops | rule_ids | 窗口节点 | 路径 |
 | --- | --- | --- | --- | --- |
 | P001 | 3 | R1 | `Window:W_R1` | `Product:P001 -[:BelongsTo]-> Category:C_MOBILE -[:AppliesTo]-> Rule:R1 -[:HasWindow]-> Window:W_R1` |
+| P003 | 3 | R2 | `Window:W_R2` | `Product:P003 -[:BelongsTo]-> Category:C_APPLIANCE -[:AppliesTo]-> Rule:R2 -[:HasWindow]-> Window:W_R2` |
 | P005 | 3 | R3 | `Window:W_R3` | `Product:P005 -[:BelongsTo]-> Category:C_APPAREL -[:AppliesTo]-> Rule:R3 -[:HasWindow]-> Window:W_R3` |
+| P011 | 3 | R4 | `Window:W_R4` | `Product:P011 -[:BelongsTo]-> Category:C_BEAUTY -[:AppliesTo]-> Rule:R4 -[:HasWindow]-> Window:W_R4` |
+| P013 | 3 | R5 | `Window:W_R5` | `Product:P013 -[:BelongsTo]-> Category:C_HOME -[:AppliesTo]-> Rule:R5 -[:HasWindow]-> Window:W_R5` |
+| P015 | 3 | R6 | `Window:W_R6` | `Product:P015 -[:BelongsTo]-> Category:C_SPORTS -[:AppliesTo]-> Rule:R6 -[:HasWindow]-> Window:W_R6` |
+| P017 | 3 | R7 | `Window:W_R7` | `Product:P017 -[:BelongsTo]-> Category:C_PET -[:AppliesTo]-> Rule:R7 -[:HasWindow]-> Window:W_R7` |
 
 ## 7. 截图（验收要求 3 张，已就位 3/3）
 

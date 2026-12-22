@@ -1,44 +1,44 @@
 {
   "checks": [
     {
-      "name": "节点 Product = 10",
+      "name": "节点 Product = 18",
       "ok": true,
-      "detail": "实际 10"
+      "detail": "实际 18"
     },
     {
-      "name": "节点 Category = 5",
+      "name": "节点 Category = 9",
       "ok": true,
-      "detail": "实际 5"
+      "detail": "实际 9"
     },
     {
-      "name": "节点 Rule = 3",
-      "ok": true,
-      "detail": "实际 3"
-    },
-    {
-      "name": "节点 Window = 3",
-      "ok": true,
-      "detail": "实际 3"
-    },
-    {
-      "name": "节点 Standard = 7",
+      "name": "节点 Rule = 7",
       "ok": true,
       "detail": "实际 7"
     },
     {
-      "name": "节点 Order = 20",
+      "name": "节点 Window = 7",
       "ok": true,
-      "detail": "实际 20"
+      "detail": "实际 7"
     },
     {
-      "name": "节点合计 = 28 + 20 = 48",
+      "name": "节点 Standard = 17",
       "ok": true,
-      "detail": "实际 48"
+      "detail": "实际 17"
     },
     {
-      "name": "关系合计 = 23 + 20 = 43",
+      "name": "节点 Order = 28",
       "ok": true,
-      "detail": "实际 43"
+      "detail": "实际 28"
+    },
+    {
+      "name": "节点合计 = 58 + 28 = 86",
+      "ok": true,
+      "detail": "实际 86"
+    },
+    {
+      "name": "关系合计 = 49 + 28 = 77",
+      "ok": true,
+      "detail": "实际 77"
     },
     {
       "name": "孤立节点 = 0",
@@ -46,12 +46,12 @@
       "detail": "实际 0"
     },
     {
-      "name": "3 条规则窗口覆盖 3/3",
+      "name": "7 条规则窗口覆盖 7/7",
       "ok": true,
       "detail": "缺窗口 []"
     },
     {
-      "name": "3 条规则标准覆盖 3/3",
+      "name": "7 条规则标准覆盖 7/7",
       "ok": true,
       "detail": "缺标准 []"
     },
@@ -83,22 +83,22 @@
   ],
   "metrics": {
     "node_counts": {
-      "Product": 10,
-      "Category": 5,
-      "Rule": 3,
-      "Window": 3,
-      "Standard": 7,
-      "Order": 20
+      "Product": 18,
+      "Category": 9,
+      "Rule": 7,
+      "Window": 7,
+      "Standard": 17,
+      "Order": 28
     },
     "rel_counts": {
-      "BelongsTo": 10,
-      "AppliesTo": 3,
-      "HasWindow": 3,
-      "HasStandard": 7,
-      "RefersTo": 20
+      "BelongsTo": 18,
+      "AppliesTo": 7,
+      "HasWindow": 7,
+      "HasStandard": 17,
+      "RefersTo": 28
     },
-    "nodes_total": 48,
-    "rels_total": 43,
+    "nodes_total": 86,
+    "rels_total": 77,
     "orphans": 0,
     "rules_without_window": [],
     "rules_without_standard": [],

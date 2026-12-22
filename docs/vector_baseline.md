@@ -1,4 +1,4 @@
-# A2-4 纯向量 RAG 基线库（第 3 周对照组的唯一检索层）
+# A2-4 纯向量 RAG 基线库（w4 当前 17 chunk；w3 历史 7 chunk 留档在 eval/before|after）
 
 > 目标：把 `rules + windows + standards` 拼成规则文本块入向量库，任给一条 query 返回 top-k，
 > 字段固定 `chunk_id / rule_id / text / damage_type + score`；第 3 周对照实验直接调用，不需二次改造。
@@ -7,7 +7,7 @@
 
 | 文件 | 作用 |
 | --- | --- |
-| `graph/baseline/build_index.py` | 读 3 张 csv，拼 9 个规则块，建索引并落盘 |
+| `graph/baseline/build_index.py` | 读 3 张 csv，按规则标准数拼 chunk（w4 当前 17 个），建索引并落盘 |
 | `graph/baseline/index.json` | 索引文件：chunk 文本 + 向量 + idf |
 | `graph/baseline/query.py` | 查询入口：任给 query 返回 top-k JSON |
 | `graph/baseline/vector_index.py` | 向量化 / 建库 / 检索实现（纯标准库） |
@@ -17,7 +17,7 @@
 
 ## 2. 切片口径
 
-一条 Standard 一个 chunk（共 7 条：R1 4 + R2 1 + R3 2），chunk 文本同时包含规则、窗口、标准：
+一条 Standard 一个 chunk（w4 共 17 条：R1 4 / R2 1 / R3 2 / R4 3 / R5 2 / R6 3 / R7 2；w3 历史为 7 条），chunk 文本同时包含规则、窗口、标准：
 
 ```
 规则 R1 手机非人为破损退换；品类 手机数码；规则结论 可退换；
@@ -28,7 +28,7 @@
 | 字段 | 类型 | 说明 |
 | --- | --- | --- |
 | `chunk_id` | string | `chunk_<rule_id>_<slug>`，如 `chunk_R1_crack` |
-| `rule_id` | string | `R1` / `R2` / `R3` |
+| `rule_id` | string | `R1`–`R7` |
 | `damage_type` | string | 5 值枚举之一 |
 | `text` | string | 规则 + 窗口 + 标准原文 |
 | `score` | float | 查询时返回，余弦相似度 0~1 |
@@ -47,7 +47,7 @@
 ```bash
 cd ~/test/zmt/work/work2/pi
 
-# 建库（9 个 chunk）
+# 建库（w4 17 个 chunk；w3 历史 7 个）
 python graph/baseline/build_index.py
 
 # 任给一条 query → top-5
@@ -72,7 +72,23 @@ python graph/baseline/run_tasks.py
 }
 ```
 
-## 5. 与 tasks.json 同批结果（2026-12-06）
+## 5. 与 tasks.json 同批结果
+
+### 5.1 w4 当前口径（17 chunk，2026-12-22 实测）
+
+| 指标 | 值 |
+| --- | --- |
+| 任务总数 | 20 |
+| 有规则样本（gold_path 含 Rule） | 16 |
+| E02 样本（gold_path=[]） | 4（单列，不计入命中率） |
+| hit@1 | **7 / 16 = 43.75%** |
+| hit@5 | **11 / 16 = 68.75%** |
+| MRR | **0.5177** |
+
+> w4 规则簇 3→7、标准 7→17，chunk 由 7 增到 17；同批旧 query 的 top-5 被新增规则块分流，指标下降属预期稀释。
+> 两组（GraphRAG 与纯向量）仍共用同一份 w4 图谱数据；w3 的 7 chunk 口径数字保留在 `eval/before|after/vector_baseline_summary.json`。
+
+### 5.2 w3 历史口径（7 chunk，2026-12-06 实测，保留留档）
 
 | 指标 | 值 |
 | --- | --- |
@@ -114,5 +130,5 @@ python graph/baseline/query.py --query "空调外壳有裂痕，签收 10 天" -
 
 1. 词面匹配对同义改写不敏感（“裂了”/“裂纹”/“碎屏”），真实 embedding 会更稳。
 2. 无法表达“窗口外 / 标准未覆盖”这类结构条件；它只返回 top-k 规则块，不返回路径。
-3. 9 个 chunk 的语料极小，hit@1 的方差大；结论只对同批 20 条样本成立。
+3. 17 个 chunk 的语料仍然偏小，hit@1 方差大；结论只对同批 20 条旧样本成立（w4 新增 8 条场景建议未并入正式 20 条）。
 4. 基线不含“订单事实”和“裁决”，第 3 周对照实验只比较检索层，不比较端到端答案。

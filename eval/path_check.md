@@ -1,7 +1,7 @@
 # A2-6 标注路径核验清单（20 条全列）
 
-> 生成：2026-12-06 12:47:44　|　脚本：`eval/path_check.py`　|　数据源：`eval/input/tasks.json`（sha256 `4c0f5ebae9e47f71…`，只读，未修改）
-> 实跑环境：Neo4j 5.26 community + 本项目 seed（10 Product / 5 Category / 3 Rule / 3 Window / 9 Standard / 10 Order）
+> 生成：2026-12-22 14:33:36　|　脚本：`eval/path_check.py`　|　数据源：`eval/input/tasks.json`（sha256 `4c0f5ebae9e47f71…`，只读，未修改）
+> 实跑环境：Neo4j 5.26 community + 本项目 seed（w4 七簇：18 Product / 9 Category / 7 Rule / 7 Window / 17 Standard / 28 Order）
 > 结论口径：标注结构 → 逐边 MATCH → `retrieval.retrieve()` 实跑，三者全一致才算“通过”。
 
 ## 1. 汇总

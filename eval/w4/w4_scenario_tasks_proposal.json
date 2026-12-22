@@ -1,0 +1,586 @@
+{
+  "generated": "2026-12-22 14:45:41",
+  "scope": "w4_A_side_scenario_proposal_NOT_Gold",
+  "note": "不改 D 的 eval/input/tasks.json；本文件供 B 补图、D 复核后并入正式评测集。",
+  "clusters": [
+    {
+      "rule_id": "R1",
+      "rule_name": "手机非人为破损退换",
+      "category_id": "C_MOBILE",
+      "decision": "可退换",
+      "outside_window_decision": "不可退换",
+      "window_days": 7,
+      "products": [
+        {
+          "product_id": "P001",
+          "name": "星海 X1 5G 手机"
+        },
+        {
+          "product_id": "P002",
+          "name": "星海 X1 Pro 手机"
+        }
+      ],
+      "standards": [
+        {
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "长度≥5mm 或影响显示"
+        },
+        {
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "随机配件或机身边角缺失"
+        },
+        {
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且内部商品受损"
+        },
+        {
+          "damage_type": "污渍",
+          "is_non_human": false,
+          "threshold": "液体或外部污染视为人为"
+        }
+      ]
+    },
+    {
+      "rule_id": "R2",
+      "rule_name": "家电外观破损人工检测",
+      "category_id": "C_APPLIANCE",
+      "decision": "需人工",
+      "outside_window_decision": "不可退换",
+      "window_days": 15,
+      "products": [
+        {
+          "product_id": "P003",
+          "name": "沁风 1.5 匹变频空调"
+        },
+        {
+          "product_id": "P004",
+          "name": "沁风 10 公斤滚筒洗衣机"
+        }
+      ],
+      "standards": [
+        {
+          "damage_type": "无明显破损",
+          "is_non_human": false,
+          "threshold": "无可见破损转人工复核"
+        }
+      ]
+    },
+    {
+      "rule_id": "R3",
+      "rule_name": "服饰破损与污渍不予退换",
+      "category_id": "C_APPAREL",
+      "decision": "不可退换",
+      "outside_window_decision": "不可退换",
+      "window_days": 7,
+      "products": [
+        {
+          "product_id": "P005",
+          "name": "轻岚 连帽卫衣"
+        },
+        {
+          "product_id": "P006",
+          "name": "轻岚 三防夹克"
+        }
+      ],
+      "standards": [
+        {
+          "damage_type": "污渍",
+          "is_non_human": false,
+          "threshold": "油渍颜料等外部污染视为人为"
+        },
+        {
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "拉链或纽扣等配件缺失"
+        }
+      ]
+    },
+    {
+      "rule_id": "R4",
+      "rule_name": "美妆非人为破损退换",
+      "category_id": "C_BEAUTY",
+      "decision": "可退换",
+      "outside_window_decision": "不可退换",
+      "window_days": 7,
+      "products": [
+        {
+          "product_id": "P011",
+          "name": "云栖 修护精华液"
+        },
+        {
+          "product_id": "P012",
+          "name": "云栖 丝绒口红"
+        }
+      ],
+      "standards": [
+        {
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "瓶身或外壳非人为开裂"
+        },
+        {
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "正装或赠品配件缺失"
+        },
+        {
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且商品未拆封"
+        }
+      ]
+    },
+    {
+      "rule_id": "R5",
+      "rule_name": "家居破损仅补发不支持退换",
+      "category_id": "C_HOME",
+      "decision": "不可退换",
+      "outside_window_decision": "不可退换",
+      "window_days": 15,
+      "products": [
+        {
+          "product_id": "P013",
+          "name": "素居 陶瓷保温杯"
+        },
+        {
+          "product_id": "P014",
+          "name": "素居 玻璃冷水壶"
+        }
+      ],
+      "standards": [
+        {
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "陶瓷玻璃等材质非人为开裂"
+        },
+        {
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且内部商品受损"
+        }
+      ]
+    },
+    {
+      "rule_id": "R6",
+      "rule_name": "运动户外非人为破损退换",
+      "category_id": "C_SPORTS",
+      "decision": "可退换",
+      "outside_window_decision": "不可退换",
+      "window_days": 15,
+      "products": [
+        {
+          "product_id": "P015",
+          "name": "劲野 轻量跑鞋"
+        },
+        {
+          "product_id": "P016",
+          "name": "劲野 登山冲锋衣"
+        }
+      ],
+      "standards": [
+        {
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "鞋面或器材非人为开裂"
+        },
+        {
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "随附配件或零件缺失"
+        },
+        {
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且内部商品受损"
+        }
+      ]
+    },
+    {
+      "rule_id": "R7",
+      "rule_name": "宠物用品破损人工复核",
+      "category_id": "C_PET",
+      "decision": "需人工",
+      "outside_window_decision": "不可退换",
+      "window_days": 7,
+      "products": [
+        {
+          "product_id": "P017",
+          "name": "喵宠 自动喂食器"
+        },
+        {
+          "product_id": "P018",
+          "name": "喵宠 宠物航空箱"
+        }
+      ],
+      "standards": [
+        {
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损需人工核验内容物"
+        },
+        {
+          "damage_type": "无明显破损",
+          "is_non_human": false,
+          "threshold": "无可见破损转人工复核"
+        }
+      ]
+    }
+  ],
+  "tasks": [
+    {
+      "task_id": "w4_001",
+      "scope": "w4_A_side_proposal_NOT_Gold",
+      "query": "美妆精华液外包装破损且商品未拆封，签收第 7 天，能退换吗？（订单号 O20261221021）",
+      "image_name": "w4_001.png",
+      "image_path": "vision/scenario_testset/w4_001.png",
+      "product_id": "P011",
+      "product_name": "云栖 修护精华液",
+      "category_id": "C_BEAUTY",
+      "order_id": "O20261221021",
+      "signed_days": 7,
+      "damage_type": "包装破损",
+      "gold_answer": "可退换",
+      "gold_path": [
+        "Product:P011",
+        "Category:C_BEAUTY",
+        "Rule:R4",
+        "Window:W_R4",
+        "Standard:S_R4_pkg"
+      ],
+      "gold_hops": 4,
+      "gold_conditions": {
+        "window_days": 7,
+        "damage_type": "包装破损",
+        "product_id": "P011"
+      },
+      "rule_id": "R4",
+      "rule_decision": "可退换",
+      "outside_window_decision": "不可退换",
+      "rule_evidence": {
+        "standard_id": "S_R4_pkg",
+        "damage_type": "包装破损",
+        "is_non_human": true,
+        "threshold": "外包装破损且商品未拆封"
+      },
+      "error": null,
+      "decision_basis": "窗口内且命中 S_R4_pkg → 取 Rule.decision",
+      "scenario_facts": {
+        "damage_type": "包装破损",
+        "package_damaged": true,
+        "sealed": true,
+        "non_human": true
+      },
+      "image_generation_brief": "R4 美妆 7 天边界当天（第 7 天计窗口内），命中 S_R4_pkg，规则结论可退换",
+      "signed_date": "2026-11-21",
+      "needs_image": true,
+      "needs_D_review": true
+    },
+    {
+      "task_id": "w4_002",
+      "scope": "w4_A_side_proposal_NOT_Gold",
+      "query": "口红瓶身有裂痕，签收已经 9 天，能退换吗？（订单号 O20261222022）",
+      "image_name": "w4_002.png",
+      "image_path": "vision/scenario_testset/w4_002.png",
+      "product_id": "P012",
+      "product_name": "云栖 丝绒口红",
+      "category_id": "C_BEAUTY",
+      "order_id": "O20261222022",
+      "signed_days": 9,
+      "damage_type": "裂痕",
+      "gold_answer": "不可退换",
+      "gold_path": [
+        "Product:P012",
+        "Category:C_BEAUTY",
+        "Rule:R4",
+        "Window:W_R4"
+      ],
+      "gold_hops": 3,
+      "gold_conditions": {
+        "window_days": 7,
+        "damage_type": "裂痕",
+        "product_id": "P012"
+      },
+      "rule_id": "R4",
+      "rule_decision": "可退换",
+      "outside_window_decision": "不可退换",
+      "rule_evidence": null,
+      "error": null,
+      "decision_basis": "signed_days 9 > window.days 7 → 取 outside_window_decision",
+      "scenario_facts": {
+        "damage_type": "裂痕",
+        "bottle_cracked": true,
+        "non_human": true
+      },
+      "image_generation_brief": "R4 超窗 9>7，3 跳只到窗口，结论取 outside_window_decision=不可退换",
+      "signed_date": "2026-11-19",
+      "needs_image": true,
+      "needs_D_review": true
+    },
+    {
+      "task_id": "w4_003",
+      "scope": "w4_A_side_proposal_NOT_Gold",
+      "query": "陶瓷保温杯杯身有裂痕，签收正好第 15 天，能退换吗？（订单号 O20261223023）",
+      "image_name": "w4_003.png",
+      "image_path": "vision/scenario_testset/w4_003.png",
+      "product_id": "P013",
+      "product_name": "素居 陶瓷保温杯",
+      "category_id": "C_HOME",
+      "order_id": "O20261223023",
+      "signed_days": 15,
+      "damage_type": "裂痕",
+      "gold_answer": "不可退换",
+      "gold_path": [
+        "Product:P013",
+        "Category:C_HOME",
+        "Rule:R5",
+        "Window:W_R5",
+        "Standard:S_R5_crack"
+      ],
+      "gold_hops": 4,
+      "gold_conditions": {
+        "window_days": 15,
+        "damage_type": "裂痕",
+        "product_id": "P013"
+      },
+      "rule_id": "R5",
+      "rule_decision": "不可退换",
+      "outside_window_decision": "不可退换",
+      "rule_evidence": {
+        "standard_id": "S_R5_crack",
+        "damage_type": "裂痕",
+        "is_non_human": true,
+        "threshold": "陶瓷玻璃等材质非人为开裂"
+      },
+      "error": null,
+      "decision_basis": "窗口内且命中 S_R5_crack → 取 Rule.decision",
+      "scenario_facts": {
+        "damage_type": "裂痕",
+        "body_cracked": true,
+        "non_human": true
+      },
+      "image_generation_brief": "R5 家居 15 天边界当天，命中 S_R5_crack，规则结论不可退换（仅补发）",
+      "signed_date": "2026-11-13",
+      "needs_image": true,
+      "needs_D_review": true
+    },
+    {
+      "task_id": "w4_004",
+      "scope": "w4_A_side_proposal_NOT_Gold",
+      "query": "玻璃冷水壶外包装破损，签收已经 16 天，能退换吗？（订单号 O20261224024）",
+      "image_name": "w4_004.png",
+      "image_path": "vision/scenario_testset/w4_004.png",
+      "product_id": "P014",
+      "product_name": "素居 玻璃冷水壶",
+      "category_id": "C_HOME",
+      "order_id": "O20261224024",
+      "signed_days": 16,
+      "damage_type": "包装破损",
+      "gold_answer": "不可退换",
+      "gold_path": [
+        "Product:P014",
+        "Category:C_HOME",
+        "Rule:R5",
+        "Window:W_R5"
+      ],
+      "gold_hops": 3,
+      "gold_conditions": {
+        "window_days": 15,
+        "damage_type": "包装破损",
+        "product_id": "P014"
+      },
+      "rule_id": "R5",
+      "rule_decision": "不可退换",
+      "outside_window_decision": "不可退换",
+      "rule_evidence": null,
+      "error": null,
+      "decision_basis": "signed_days 16 > window.days 15 → 取 outside_window_decision",
+      "scenario_facts": {
+        "damage_type": "包装破损",
+        "package_damaged": true,
+        "item_damaged": true
+      },
+      "image_generation_brief": "R5 超窗 16>15，3 跳到窗口，取 outside_window_decision=不可退换",
+      "signed_date": "2026-11-12",
+      "needs_image": true,
+      "needs_D_review": true
+    },
+    {
+      "task_id": "w4_005",
+      "scope": "w4_A_side_proposal_NOT_Gold",
+      "query": "跑鞋随附配件缺失，签收 8 天，能退换吗？（订单号 O20261225025）",
+      "image_name": "w4_005.png",
+      "image_path": "vision/scenario_testset/w4_005.png",
+      "product_id": "P015",
+      "product_name": "劲野 轻量跑鞋",
+      "category_id": "C_SPORTS",
+      "order_id": "O20261225025",
+      "signed_days": 8,
+      "damage_type": "缺件",
+      "gold_answer": "可退换",
+      "gold_path": [
+        "Product:P015",
+        "Category:C_SPORTS",
+        "Rule:R6",
+        "Window:W_R6",
+        "Standard:S_R6_missing"
+      ],
+      "gold_hops": 4,
+      "gold_conditions": {
+        "window_days": 15,
+        "damage_type": "缺件",
+        "product_id": "P015"
+      },
+      "rule_id": "R6",
+      "rule_decision": "可退换",
+      "outside_window_decision": "不可退换",
+      "rule_evidence": {
+        "standard_id": "S_R6_missing",
+        "damage_type": "缺件",
+        "is_non_human": true,
+        "threshold": "随附配件或零件缺失"
+      },
+      "error": null,
+      "decision_basis": "窗口内且命中 S_R6_missing → 取 Rule.decision",
+      "scenario_facts": {
+        "damage_type": "缺件",
+        "accessory_missing": true,
+        "non_human": true
+      },
+      "image_generation_brief": "R6 运动 15 天窗口内，命中 S_R6_missing，规则结论可退换",
+      "signed_date": "2026-11-20",
+      "needs_image": true,
+      "needs_D_review": true
+    },
+    {
+      "task_id": "w4_006",
+      "scope": "w4_A_side_proposal_NOT_Gold",
+      "query": "冲锋衣面料开裂，签收已经 16 天，能退换吗？（订单号 O20261226026）",
+      "image_name": "w4_006.png",
+      "image_path": "vision/scenario_testset/w4_006.png",
+      "product_id": "P016",
+      "product_name": "劲野 登山冲锋衣",
+      "category_id": "C_SPORTS",
+      "order_id": "O20261226026",
+      "signed_days": 16,
+      "damage_type": "裂痕",
+      "gold_answer": "不可退换",
+      "gold_path": [
+        "Product:P016",
+        "Category:C_SPORTS",
+        "Rule:R6",
+        "Window:W_R6"
+      ],
+      "gold_hops": 3,
+      "gold_conditions": {
+        "window_days": 15,
+        "damage_type": "裂痕",
+        "product_id": "P016"
+      },
+      "rule_id": "R6",
+      "rule_decision": "可退换",
+      "outside_window_decision": "不可退换",
+      "rule_evidence": null,
+      "error": null,
+      "decision_basis": "signed_days 16 > window.days 15 → 取 outside_window_decision",
+      "scenario_facts": {
+        "damage_type": "裂痕",
+        "fabric_cracked": true,
+        "non_human": true
+      },
+      "image_generation_brief": "R6 超窗 16>15，3 跳到窗口，取 outside_window_decision=不可退换",
+      "signed_date": "2026-11-12",
+      "needs_image": true,
+      "needs_D_review": true
+    },
+    {
+      "task_id": "w4_007",
+      "scope": "w4_A_side_proposal_NOT_Gold",
+      "query": "自动喂食器外包装破损，刚签收当天，能退换吗？（订单号 O20261227027）",
+      "image_name": "w4_007.png",
+      "image_path": "vision/scenario_testset/w4_007.png",
+      "product_id": "P017",
+      "product_name": "喵宠 自动喂食器",
+      "category_id": "C_PET",
+      "order_id": "O20261227027",
+      "signed_days": 0,
+      "damage_type": "包装破损",
+      "gold_answer": "需人工",
+      "gold_path": [
+        "Product:P017",
+        "Category:C_PET",
+        "Rule:R7",
+        "Window:W_R7",
+        "Standard:S_R7_pkg"
+      ],
+      "gold_hops": 4,
+      "gold_conditions": {
+        "window_days": 7,
+        "damage_type": "包装破损",
+        "product_id": "P017"
+      },
+      "rule_id": "R7",
+      "rule_decision": "需人工",
+      "outside_window_decision": "不可退换",
+      "rule_evidence": {
+        "standard_id": "S_R7_pkg",
+        "damage_type": "包装破损",
+        "is_non_human": true,
+        "threshold": "外包装破损需人工核验内容物"
+      },
+      "error": null,
+      "decision_basis": "窗口内且命中 S_R7_pkg → 取 Rule.decision",
+      "scenario_facts": {
+        "damage_type": "包装破损",
+        "package_damaged": true,
+        "non_human": true
+      },
+      "image_generation_brief": "R7 宠物 7 天窗口内，命中 S_R7_pkg，规则结论需人工（人工核验内容物）",
+      "signed_date": "2026-11-28",
+      "needs_image": true,
+      "needs_D_review": true
+    },
+    {
+      "task_id": "w4_008",
+      "scope": "w4_A_side_proposal_NOT_Gold",
+      "query": "宠物航空箱无可见破损，签收已经 8 天，能退换吗？（订单号 O20261228028）",
+      "image_name": "w4_008.png",
+      "image_path": "vision/scenario_testset/w4_008.png",
+      "product_id": "P018",
+      "product_name": "喵宠 宠物航空箱",
+      "category_id": "C_PET",
+      "order_id": "O20261228028",
+      "signed_days": 8,
+      "damage_type": "无明显破损",
+      "gold_answer": "不可退换",
+      "gold_path": [
+        "Product:P018",
+        "Category:C_PET",
+        "Rule:R7",
+        "Window:W_R7"
+      ],
+      "gold_hops": 3,
+      "gold_conditions": {
+        "window_days": 7,
+        "damage_type": "无明显破损",
+        "product_id": "P018"
+      },
+      "rule_id": "R7",
+      "rule_decision": "需人工",
+      "outside_window_decision": "不可退换",
+      "rule_evidence": null,
+      "error": null,
+      "decision_basis": "signed_days 8 > window.days 7 → 取 outside_window_decision",
+      "scenario_facts": {
+        "damage_type": "无明显破损",
+        "no_visible_damage": true
+      },
+      "image_generation_brief": "R7 超窗 8>7；即使有无明显破损标准，也优先取 outside_window_decision=不可退换",
+      "signed_date": "2026-11-20",
+      "needs_image": true,
+      "needs_D_review": true
+    }
+  ]
+}
