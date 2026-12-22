@@ -1,0 +1,323 @@
+{
+  "generated": "2026-12-22 14:45:43",
+  "source": "Neo4j (live query)",
+  "node_count": 86,
+  "rel_count": 77,
+  "clusters": [
+    {
+      "rule_id": "R1",
+      "rule_name": "手机非人为破损退换",
+      "decision": "可退换",
+      "outside_window_decision": "不可退换",
+      "category_id": "C_MOBILE",
+      "category_name": "手机数码",
+      "window_id": "W_R1",
+      "days": 7,
+      "start_from": "签收",
+      "standards": [
+        {
+          "standard_id": "S_R1_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且内部商品受损"
+        },
+        {
+          "standard_id": "S_R1_stain",
+          "damage_type": "污渍",
+          "is_non_human": false,
+          "threshold": "液体或外部污染视为人为"
+        },
+        {
+          "standard_id": "S_R1_missing",
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "随机配件或机身边角缺失"
+        },
+        {
+          "standard_id": "S_R1_crack",
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "长度≥5mm 或影响显示"
+        }
+      ],
+      "products": [
+        {
+          "product_id": "P001",
+          "name": "星海 X1 5G 手机"
+        },
+        {
+          "product_id": "P002",
+          "name": "星海 X1 Pro 手机"
+        }
+      ]
+    },
+    {
+      "rule_id": "R2",
+      "rule_name": "家电外观破损人工检测",
+      "decision": "需人工",
+      "outside_window_decision": "不可退换",
+      "category_id": "C_APPLIANCE",
+      "category_name": "家用电器",
+      "window_id": "W_R2",
+      "days": 15,
+      "start_from": "签收",
+      "standards": [
+        {
+          "standard_id": "S_R2_none",
+          "damage_type": "无明显破损",
+          "is_non_human": false,
+          "threshold": "无可见破损转人工复核"
+        }
+      ],
+      "products": [
+        {
+          "product_id": "P003",
+          "name": "沁风 1.5 匹变频空调"
+        },
+        {
+          "product_id": "P004",
+          "name": "沁风 10 公斤滚筒洗衣机"
+        }
+      ]
+    },
+    {
+      "rule_id": "R3",
+      "rule_name": "服饰破损与污渍不予退换",
+      "decision": "不可退换",
+      "outside_window_decision": "不可退换",
+      "category_id": "C_APPAREL",
+      "category_name": "服饰鞋包",
+      "window_id": "W_R3",
+      "days": 7,
+      "start_from": "签收",
+      "standards": [
+        {
+          "standard_id": "S_R3_stain",
+          "damage_type": "污渍",
+          "is_non_human": false,
+          "threshold": "油渍颜料等外部污染视为人为"
+        },
+        {
+          "standard_id": "S_R3_missing",
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "拉链或纽扣等配件缺失"
+        }
+      ],
+      "products": [
+        {
+          "product_id": "P005",
+          "name": "轻岚 连帽卫衣"
+        },
+        {
+          "product_id": "P006",
+          "name": "轻岚 三防夹克"
+        }
+      ]
+    },
+    {
+      "rule_id": "R4",
+      "rule_name": "美妆非人为破损退换",
+      "decision": "可退换",
+      "outside_window_decision": "不可退换",
+      "category_id": "C_BEAUTY",
+      "category_name": "美妆个护",
+      "window_id": "W_R4",
+      "days": 7,
+      "start_from": "签收",
+      "standards": [
+        {
+          "standard_id": "S_R4_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且商品未拆封"
+        },
+        {
+          "standard_id": "S_R4_missing",
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "正装或赠品配件缺失"
+        },
+        {
+          "standard_id": "S_R4_crack",
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "瓶身或外壳非人为开裂"
+        }
+      ],
+      "products": [
+        {
+          "product_id": "P011",
+          "name": "云栖 修护精华液"
+        },
+        {
+          "product_id": "P012",
+          "name": "云栖 丝绒口红"
+        }
+      ]
+    },
+    {
+      "rule_id": "R5",
+      "rule_name": "家居破损仅补发不支持退换",
+      "decision": "不可退换",
+      "outside_window_decision": "不可退换",
+      "category_id": "C_HOME",
+      "category_name": "家居日用",
+      "window_id": "W_R5",
+      "days": 15,
+      "start_from": "签收",
+      "standards": [
+        {
+          "standard_id": "S_R5_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且内部商品受损"
+        },
+        {
+          "standard_id": "S_R5_crack",
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "陶瓷玻璃等材质非人为开裂"
+        }
+      ],
+      "products": [
+        {
+          "product_id": "P013",
+          "name": "素居 陶瓷保温杯"
+        },
+        {
+          "product_id": "P014",
+          "name": "素居 玻璃冷水壶"
+        }
+      ]
+    },
+    {
+      "rule_id": "R6",
+      "rule_name": "运动户外非人为破损退换",
+      "decision": "可退换",
+      "outside_window_decision": "不可退换",
+      "category_id": "C_SPORTS",
+      "category_name": "运动户外",
+      "window_id": "W_R6",
+      "days": 15,
+      "start_from": "签收",
+      "standards": [
+        {
+          "standard_id": "S_R6_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损且内部商品受损"
+        },
+        {
+          "standard_id": "S_R6_missing",
+          "damage_type": "缺件",
+          "is_non_human": true,
+          "threshold": "随附配件或零件缺失"
+        },
+        {
+          "standard_id": "S_R6_crack",
+          "damage_type": "裂痕",
+          "is_non_human": true,
+          "threshold": "鞋面或器材非人为开裂"
+        }
+      ],
+      "products": [
+        {
+          "product_id": "P015",
+          "name": "劲野 轻量跑鞋"
+        },
+        {
+          "product_id": "P016",
+          "name": "劲野 登山冲锋衣"
+        }
+      ]
+    },
+    {
+      "rule_id": "R7",
+      "rule_name": "宠物用品破损人工复核",
+      "decision": "需人工",
+      "outside_window_decision": "不可退换",
+      "category_id": "C_PET",
+      "category_name": "宠物用品",
+      "window_id": "W_R7",
+      "days": 7,
+      "start_from": "签收",
+      "standards": [
+        {
+          "standard_id": "S_R7_pkg",
+          "damage_type": "包装破损",
+          "is_non_human": true,
+          "threshold": "外包装破损需人工核验内容物"
+        },
+        {
+          "standard_id": "S_R7_none",
+          "damage_type": "无明显破损",
+          "is_non_human": false,
+          "threshold": "无可见破损转人工复核"
+        }
+      ],
+      "products": [
+        {
+          "product_id": "P017",
+          "name": "喵宠 自动喂食器"
+        },
+        {
+          "product_id": "P018",
+          "name": "喵宠 宠物航空箱"
+        }
+      ]
+    }
+  ],
+  "e02_categories": [
+    {
+      "category_id": "C_DIGITAL",
+      "category_name": "电脑办公",
+      "products": [
+        {
+          "product_id": "P007",
+          "name": "云舟 14 轻薄本"
+        },
+        {
+          "product_id": "P008",
+          "name": "云舟 Air 平板"
+        }
+      ],
+      "orders": 2
+    },
+    {
+      "category_id": "C_FRESH",
+      "category_name": "生鲜果蔬",
+      "products": [
+        {
+          "product_id": "P009",
+          "name": "鲜屿 车厘子礼盒"
+        },
+        {
+          "product_id": "P010",
+          "name": "鲜屿 大闸蟹礼券"
+        }
+      ],
+      "orders": 2
+    }
+  ],
+  "order_counts": {
+    "P001": 4,
+    "P002": 3,
+    "P003": 3,
+    "P004": 2,
+    "P005": 2,
+    "P006": 2,
+    "P007": 1,
+    "P008": 1,
+    "P009": 1,
+    "P010": 1,
+    "P011": 1,
+    "P012": 1,
+    "P013": 1,
+    "P014": 1,
+    "P015": 1,
+    "P016": 1,
+    "P017": 1,
+    "P018": 1
+  }
+}
